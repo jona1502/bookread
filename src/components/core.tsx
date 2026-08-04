@@ -1,56 +1,62 @@
 import type { PropsWithChildren, ReactNode } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native';
+import { ScrollView, TextInput, type TextInputProps, View, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors } from '@/constants/colors';
+import { Text } from '@/components/nativewindui/text';
+import { Button as GluestackButton } from '@/components/ui/button';
+import { cn } from '@/lib/cn';
 
-export function Screen({ children, scroll = false }: PropsWithChildren<{ scroll?: boolean }>) {
+export function Screen({ children, scroll = false, className }: PropsWithChildren<{ scroll?: boolean; className?: string }>) {
   if (scroll) {
-    return <SafeAreaView style={styles.screen} edges={['bottom']}><ScrollView contentContainerStyle={styles.scroll}>{children}</ScrollView></SafeAreaView>;
+    return (
+      <SafeAreaView className={cn('flex-1 bg-canvas', className)} edges={['bottom']}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-5 px-5 pb-10 pt-4">{children}</ScrollView>
+      </SafeAreaView>
+    );
   }
-  return <SafeAreaView style={styles.screen} edges={['bottom']}>{children}</SafeAreaView>;
+  return <SafeAreaView className={cn('flex-1 bg-canvas', className)} edges={['bottom']}>{children}</SafeAreaView>;
 }
 
-export function Button({ title, onPress, disabled, variant = 'primary', loading }: {
-  title: string; onPress: () => void; disabled?: boolean; variant?: 'primary' | 'secondary' | 'danger' | 'ghost'; loading?: boolean;
+export function Button({ title, onPress, disabled, variant = 'primary', loading, className }: {
+  title: string; onPress: () => void; disabled?: boolean; variant?: 'primary' | 'secondary' | 'danger' | 'ghost'; loading?: boolean; className?: string;
 }) {
-  return <Pressable accessibilityRole="button" onPress={onPress} disabled={disabled || loading}
-    style={({ pressed }) => [styles.button, styles[variant], (disabled || loading) && styles.disabled, pressed && styles.pressed]}>
-    {loading ? <ActivityIndicator color={variant === 'primary' || variant === 'danger' ? colors.white : colors.primary} /> :
-      <Text style={[styles.buttonText, variant !== 'primary' && variant !== 'danger' && styles.secondaryText]}>{title}</Text>}
-  </Pressable>;
+  const action = variant === 'secondary' ? 'secondary' : variant === 'ghost' ? 'ghost' : variant;
+  return <GluestackButton title={title} onPress={onPress} disabled={disabled} loading={loading} action={action} className={className} />;
 }
 
-export function Field({ label, multiline, ...props }: TextInputProps & { label: string }) {
-  return <View style={styles.field}><Text style={styles.label}>{label}</Text>
-    <TextInput {...props} multiline={multiline} placeholderTextColor={colors.muted}
-      style={[styles.input, multiline && styles.multiline]} /></View>;
+export function Field({ label, multiline, className, ...props }: TextInputProps & { label: string; className?: string }) {
+  return (
+    <View className={cn('gap-2', className)}>
+      <Text variant="label" className="ml-1">{label}</Text>
+      <TextInput {...props} multiline={multiline} placeholderTextColor="#89938C"
+        className={cn('min-h-[54px] rounded-2xl border border-line bg-paper px-4 text-base text-ink', multiline && 'min-h-[124px] py-4')}
+        textAlignVertical={multiline ? 'top' : 'center'} />
+    </View>
+  );
 }
 
 export function Notice({ children, danger = false }: { children: ReactNode; danger?: boolean }) {
-  return <View style={[styles.notice, danger && styles.noticeDanger]}><Text style={[styles.noticeText, danger && styles.dangerText]}>{children}</Text></View>;
+  return (
+    <View className={cn('flex-row items-start rounded-2xl border border-forest/10 bg-sage px-4 py-3', danger && 'border-danger/10 bg-red-50')}>
+      <View className={cn('mr-3 mt-1 h-2 w-2 rounded-full bg-moss', danger && 'bg-danger')} />
+      <Text className="flex-1" variant="body" tone={danger ? 'danger' : 'default'}>{children}</Text>
+    </View>
+  );
 }
 
-export function Segmented<T extends string>({ value, options, onChange }: {
-  value: T; options: { value: T; label: string }[]; onChange: (value: T) => void;
+export function Segmented<T extends string>({ value, options, onChange, compact = false }: {
+  value: T; options: { value: T; label: string }[]; onChange: (value: T) => void; compact?: boolean;
 }) {
-  return <View style={styles.segments}>{options.map((option) => <Pressable key={option.value} onPress={() => onChange(option.value)}
-    style={[styles.segment, value === option.value && styles.segmentActive]}><Text style={[styles.segmentText, value === option.value && styles.segmentTextActive]}>{option.label}</Text></Pressable>)}</View>;
+  return <View className="flex-row flex-wrap gap-2">{options.map((option) => {
+    const active = value === option.value;
+    return <Pressable key={option.value} onPress={() => onChange(option.value)} className={cn(
+      'rounded-full border border-line bg-paper px-4 py-2.5 active:opacity-70', compact && 'px-3 py-2', active && 'border-forest bg-forest',
+    )}><Text variant="caption" tone={active ? 'inverse' : 'muted'}>{option.label}</Text></Pressable>;
+  })}</View>;
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background }, scroll: { padding: 20, gap: 16 },
-  button: { minHeight: 50, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
-  primary: { backgroundColor: colors.primary }, secondary: { backgroundColor: colors.primarySoft },
-  danger: { backgroundColor: colors.danger }, ghost: { backgroundColor: 'transparent' },
-  buttonText: { color: colors.white, fontSize: 16, fontWeight: '700' }, secondaryText: { color: colors.primary },
-  dangerText: { color: colors.danger }, disabled: { opacity: 0.45 }, pressed: { opacity: 0.8 },
-  field: { gap: 6 }, label: { fontSize: 14, fontWeight: '600', color: colors.ink },
-  input: { minHeight: 50, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, paddingHorizontal: 14, color: colors.ink, fontSize: 16 },
-  multiline: { minHeight: 110, paddingTop: 14, textAlignVertical: 'top' },
-  notice: { backgroundColor: colors.primarySoft, borderRadius: 12, padding: 12 },
-  noticeDanger: { backgroundColor: colors.dangerSoft }, noticeText: { color: colors.ink, lineHeight: 20 },
-  segments: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  segment: { borderWidth: 1, borderColor: colors.border, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 12, backgroundColor: colors.surface },
-  segmentActive: { borderColor: colors.primary, backgroundColor: colors.primary }, segmentText: { color: colors.ink, fontSize: 13, fontWeight: '600' },
-  segmentTextActive: { color: colors.white },
-});
+export function SectionHeader({ eyebrow, title, action }: { eyebrow?: string; title: string; action?: ReactNode }) {
+  return <View className="flex-row items-end justify-between"><View className="flex-1">
+    {eyebrow ? <Text variant="caption" tone="brand" className="mb-1 uppercase tracking-[1.5px]">{eyebrow}</Text> : null}
+    <Text variant="title">{title}</Text>
+  </View>{action}</View>;
+}
