@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Button, Field, Screen } from '@/components/core';
 import { colors } from '@/constants/colors';
+import { space, type } from '@/constants/theme';
 import { authApi } from '@/lib/auth';
 
 export default function UpdatePasswordScreen() {
@@ -18,11 +19,17 @@ export default function UpdatePasswordScreen() {
     catch (error) { Alert.alert(error instanceof Error ? error.message : t('genericError')); }
     finally { setBusy(false); }
   };
-  return <Screen scroll><View style={styles.header}><Text style={styles.title}>{t('newPassword')}</Text></View>
+  return <Screen scroll><View style={styles.header}>
+      <Text accessibilityRole="header" style={styles.title}>{t('newPassword')}</Text>
+      <Text style={styles.hint}>{t('newPasswordHint')}</Text>
+    </View>
     <Field label={t('newPassword')} value={password} onChangeText={setPassword} secureTextEntry />
     <Field label={t('confirmPassword')} value={confirmation} onChangeText={setConfirmation} secureTextEntry />
     <Button title={t('save')} onPress={update} loading={busy} />
   </Screen>;
 }
 
-const styles = StyleSheet.create({ header: { marginTop: 60, marginBottom: 12 }, title: { color: colors.ink, fontSize: 30, fontWeight: '800' } });
+const styles = StyleSheet.create({
+  header: { marginTop: space.xxxl, marginBottom: space.xs, gap: space.xs },
+  title: { ...type.display }, hint: { ...type.body, color: colors.muted },
+});
