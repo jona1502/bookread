@@ -45,7 +45,7 @@ async function googleSearch(query: string, maxResults: number): Promise<Metadata
 
 async function openLibraryByIsbn(isbn13: string): Promise<MetadataBook | null> {
   const response = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn13}&jscmd=data&format=json`, {
-    headers: { 'User-Agent': 'BookNest/1.0 (privacy@muhrindustries.com)' },
+    headers: { 'User-Agent': 'Shelvio/1.0 (privacy@muhrindustries.com)' },
     signal: AbortSignal.timeout(6000),
   });
   const info = response.ok ? (await response.json() as any)[`ISBN:${isbn13}`] : null;
@@ -71,7 +71,7 @@ async function openLibrarySearch({ title, authors = [] }: SearchTerms): Promise<
   url.searchParams.set('fields', 'title,author_name,isbn,publisher,first_publish_year,language,cover_i');
   url.searchParams.set('limit', '5');
   const response = await fetch(url, {
-    headers: { 'User-Agent': 'BookNest/1.0 (privacy@muhrindustries.com)' },
+    headers: { 'User-Agent': 'Shelvio/1.0 (privacy@muhrindustries.com)' },
     signal: AbortSignal.timeout(6000),
   });
   if (!response.ok) return [];

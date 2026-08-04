@@ -1,4 +1,4 @@
-# BookNest
+# Shelvio
 
 Mobile Buchbibliothek für iOS und Android: ISBN-/QR-Scan, Metadatenabruf,
 Lesestatus, Notizen und Synchronisierung über eine eigene Fastify-API.
@@ -30,7 +30,7 @@ OPENAI_VISION_MODEL=gpt-5.6-luna
 ```
 
 Fotos werden für die Erkennung mit `store: false` an die OpenAI Responses API
-übertragen und von BookNest nicht gespeichert. Fotoerkennung ist pro Nutzer auf
+übertragen und von Shelvio nicht gespeichert. Fotoerkennung ist pro Nutzer auf
 sechs Anfragen pro Minute begrenzt. Erkannte Angaben werden mit Google Books
 und Open Library abgeglichen, bevor ein Buch zur Auswahl angeboten wird.
 

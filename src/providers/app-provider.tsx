@@ -15,7 +15,9 @@ const queryClient = new QueryClient({
 });
 const serverStorage = { getItem: async () => null, setItem: async () => undefined, removeItem: async () => undefined };
 const storage = Platform.OS === 'web' && typeof window === 'undefined' ? serverStorage : AsyncStorage;
-const persister = createAsyncStoragePersister({ storage, key: 'booknest-query-cache' });
+const persister = createAsyncStoragePersister({ storage, key: 'shelvio-query-cache' });
+/** Ablage aus der Zeit vor der Umbenennung; sie wird nur noch aufgeräumt. */
+const legacyCacheKey = 'booknest-query-cache';
 
 type AuthValue = { session: ApiSession | null; user: ApiSession['user'] | null; loading: boolean };
 const AuthContext = createContext<AuthValue>({ session: null, user: null, loading: true });
@@ -41,7 +43,10 @@ function AuthProvider({ children }: PropsWithChildren) {
 }
 
 export function AppProvider({ children }: PropsWithChildren) {
-  useEffect(() => NetInfo.addEventListener((state) => onlineManager.setOnline(Boolean(state.isConnected))), []);
+  useEffect(() => {
+    storage.removeItem(legacyCacheKey).catch(() => undefined);
+    return NetInfo.addEventListener((state) => onlineManager.setOnline(Boolean(state.isConnected)));
+  }, []);
   return <PersistQueryClientProvider client={queryClient} persistOptions={{ persister, buster: 'v1' }}>
     <AuthProvider>{children}</AuthProvider>
   </PersistQueryClientProvider>;

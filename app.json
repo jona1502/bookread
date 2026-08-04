@@ -1,25 +1,24 @@
 {
   "expo": {
-    "name": "BookNest",
-    "slug": "booknest",
+    "name": "Shelvio",
+    "slug": "shelvio",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "booknest",
+    "scheme": "shelvio",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.muhrindustries.booknest"
+      "bundleIdentifier": "com.muhrindustries.shelvio"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#246B4A",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.muhrindustries.booknest"
+      "package": "com.muhrindustries.shelvio"
     },
     "web": {
       "output": "static",
@@ -30,7 +29,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow BookNest to scan book barcodes.",
+          "cameraPermission": "Allow Shelvio to scan book barcodes.",
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
         }
@@ -38,9 +37,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#246B4A",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 96
         }
       ],
       "expo-secure-store"

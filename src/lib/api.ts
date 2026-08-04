@@ -5,18 +5,30 @@ import * as SecureStore from 'expo-secure-store';
 const configuredUrl = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
 export const isApiConfigured = true;
 export const apiUrl = configuredUrl || 'http://localhost:3000';
-const sessionKey = 'booknest-session';
+const keyStorage = (key: string) => ({
+  get: () => Platform.OS === 'web' ? AsyncStorage.getItem(key) : SecureStore.getItemAsync(key),
+  set: (value: string) => Platform.OS === 'web' ? AsyncStorage.setItem(key, value) : SecureStore.setItemAsync(key, value),
+  remove: () => Platform.OS === 'web' ? AsyncStorage.removeItem(key) : SecureStore.deleteItemAsync(key),
+});
 
-const sessionStorage = {
-  get: () => Platform.OS === 'web' ? AsyncStorage.getItem(sessionKey) : SecureStore.getItemAsync(sessionKey),
-  set: (value: string) => Platform.OS === 'web' ? AsyncStorage.setItem(sessionKey, value) : SecureStore.setItemAsync(sessionKey, value),
-  remove: () => Platform.OS === 'web' ? AsyncStorage.removeItem(sessionKey) : SecureStore.deleteItemAsync(sessionKey),
-};
+const sessionStorage = keyStorage('shelvio-session');
+/** Ablage aus der Zeit vor der Umbenennung; eine bestehende Anmeldung wird einmalig übernommen. */
+const legacySessionStorage = keyStorage('booknest-session');
 
 export type ApiSession = { sessionToken: string; user: { id: string; email: string } };
 
-export async function readStoredSession(): Promise<ApiSession | null> {
+async function readSessionValue(): Promise<string | null> {
   const value = await sessionStorage.get();
+  if (value) return value;
+  const legacy = await legacySessionStorage.get();
+  if (!legacy) return null;
+  await sessionStorage.set(legacy);
+  await legacySessionStorage.remove();
+  return legacy;
+}
+
+export async function readStoredSession(): Promise<ApiSession | null> {
+  const value = await readSessionValue();
   if (!value) return null;
   try { return JSON.parse(value) as ApiSession; } catch { await sessionStorage.remove(); return null; }
 }

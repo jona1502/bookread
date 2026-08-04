@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
 
 const resources = {
   de: { translation: {
-    appName: 'BookNest', library: 'Bibliothek', scan: 'Scannen', settings: 'Einstellungen',
+    appName: 'Shelvio', library: 'Bibliothek', scan: 'Scannen', settings: 'Einstellungen',
     signIn: 'Anmelden', signUp: 'Konto erstellen', email: 'E-Mail', password: 'Passwort',
     confirmPassword: 'Passwort wiederholen', forgotPassword: 'Passwort vergessen?',
     resetPassword: 'Reset-Link senden', noAccount: 'Noch kein Konto?', haveAccount: 'Schon registriert?',
@@ -24,7 +24,7 @@ const resources = {
     recognizePhoto: 'Cover oder Buchrücken erkennen', photoMatches: 'Welches Buch ist es?',
     photoNoMatch: 'Kein passendes Buch gefunden. Fotografiere Titel und Autor möglichst scharf.',
     photoRecognitionFailed: 'Das Foto konnte nicht erkannt werden. Bitte versuche es erneut.',
-    photoAiPrivacy: 'Das Foto wird zur Erkennung einmalig an OpenAI übertragen und nicht von BookNest gespeichert.',
+    photoAiPrivacy: 'Das Foto wird zur Erkennung einmalig an OpenAI übertragen und nicht von Shelvio gespeichert.',
     alreadyExists: 'Dieses Buch ist bereits in deiner Bibliothek.', lookup: 'Buchdaten werden geladen …',
     noMetadata: 'Keine Buchdaten gefunden. Ergänze die Angaben manuell.', newBook: 'Buch hinzufügen',
     editBook: 'Buch bearbeiten', title: 'Titel', authors: 'Autoren (mit Komma trennen)',
@@ -40,7 +40,7 @@ const resources = {
     newPassword: 'Neues Passwort', passwordUpdated: 'Dein Passwort wurde geändert.',
   } },
   en: { translation: {
-    appName: 'BookNest', library: 'Library', scan: 'Scan', settings: 'Settings',
+    appName: 'Shelvio', library: 'Library', scan: 'Scan', settings: 'Settings',
     signIn: 'Sign in', signUp: 'Create account', email: 'Email', password: 'Password',
     confirmPassword: 'Repeat password', forgotPassword: 'Forgot password?', resetPassword: 'Send reset link',
     noAccount: 'No account yet?', haveAccount: 'Already registered?',
@@ -58,7 +58,7 @@ const resources = {
     recognizePhoto: 'Recognize cover or book spine', photoMatches: 'Which book is it?',
     photoNoMatch: 'No matching book was found. Photograph the title and author as sharply as possible.',
     photoRecognitionFailed: 'The photo could not be recognized. Please try again.',
-    photoAiPrivacy: 'The photo is sent once to OpenAI for recognition and is not stored by BookNest.',
+    photoAiPrivacy: 'The photo is sent once to OpenAI for recognition and is not stored by Shelvio.',
     alreadyExists: 'This book is already in your library.', lookup: 'Loading book data …',
     noMetadata: 'No book data found. Complete the fields manually.', newBook: 'Add book',
     editBook: 'Edit book', title: 'Title', authors: 'Authors (comma-separated)', publisher: 'Publisher',
@@ -75,17 +75,25 @@ const resources = {
   } },
 };
 
+const languageKey = 'shelvio-language';
+/** Schlüssel aus der Zeit vor der Umbenennung; wird einmalig übernommen. */
+const legacyLanguageKey = 'booknest-language';
+
 const deviceLanguage = Intl.DateTimeFormat().resolvedOptions().locale.startsWith('en') ? 'en' : 'de';
 i18n.use(initReactI18next).init({ resources, lng: deviceLanguage, fallbackLng: 'de', interpolation: { escapeValue: false } });
 if (Platform.OS !== 'web' || typeof window !== 'undefined') {
-  AsyncStorage.getItem('booknest-language').then((value) => {
-    if (value === 'de' || value === 'en') i18n.changeLanguage(value);
+  AsyncStorage.multiGet([languageKey, legacyLanguageKey]).then(async ([[, stored], [, legacy]]) => {
+    const value = stored ?? legacy;
+    if (value !== 'de' && value !== 'en') return;
+    if (!stored) await AsyncStorage.setItem(languageKey, value);
+    if (legacy) await AsyncStorage.removeItem(legacyLanguageKey);
+    await i18n.changeLanguage(value);
   });
 }
 
 export async function setAppLanguage(language: 'de' | 'en') {
   await i18n.changeLanguage(language);
-  await AsyncStorage.setItem('booknest-language', language);
+  await AsyncStorage.setItem(languageKey, language);
 }
 
 export default i18n;

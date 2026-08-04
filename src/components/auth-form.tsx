@@ -3,6 +3,7 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 import { Link, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Button, Field, Notice, Screen } from './core';
+import { ShelvioMark } from './shelvio-mark';
 import { colors } from '@/constants/colors';
 import { isApiConfigured } from '@/lib/api';
 import { authApi } from '@/lib/auth';
@@ -36,7 +37,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' | 'reset' }) {
     finally { setLoading(false); }
   };
 
-  return <Screen scroll><View style={styles.hero}><Text style={styles.logo}>◉</Text><Text style={styles.brand}>{t('appName')}</Text>
+  return <Screen scroll><View style={styles.hero}><ShelvioMark /><Text style={styles.brand}>{t('appName')}</Text>
     <Text style={styles.title}>{t(mode === 'login' ? 'signIn' : mode === 'register' ? 'signUp' : 'resetPassword')}</Text></View>
     {!isApiConfigured && <Notice danger>{t('configurationMissing')}</Notice>}
     <Field label={t('email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
@@ -50,7 +51,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' | 'reset' }) {
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', marginTop: 48, marginBottom: 18, gap: 8 }, logo: { fontSize: 46, color: colors.primary },
-  brand: { color: colors.primary, fontSize: 18, fontWeight: '800' }, title: { color: colors.ink, fontSize: 30, fontWeight: '800' },
+  hero: { alignItems: 'center', marginTop: 48, marginBottom: 18, gap: 10 },
+  brand: { color: colors.primary, fontSize: 18, fontWeight: '800', letterSpacing: 0.3 }, title: { color: colors.ink, fontSize: 30, fontWeight: '800' },
   link: { color: colors.primary, fontWeight: '700', textAlign: 'center' }, switch: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
 });

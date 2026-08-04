@@ -15,7 +15,7 @@ export const authApi = {
     return apiFetch<{ requiresEmailVerification: boolean }>('/v1/auth/sign-up', { method: 'POST', body: JSON.stringify({ email, password }) }, false);
   },
   requestPasswordReset(email: string) {
-    return apiFetch<void>('/v1/auth/request-password-reset', { method: 'POST', body: JSON.stringify({ email, callbackUrl: 'booknest://update-password' }) }, false);
+    return apiFetch<void>('/v1/auth/request-password-reset', { method: 'POST', body: JSON.stringify({ email, callbackUrl: 'shelvio://update-password' }) }, false);
   },
   resetPassword(token: string, password: string) {
     return apiFetch<void>('/v1/auth/reset-password', { method: 'POST', body: JSON.stringify({ token, password }) }, false);
