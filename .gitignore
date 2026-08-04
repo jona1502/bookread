@@ -45,3 +45,6 @@ example
 
 # generated Prisma client
 /server/generated/
+
+# local agent worktrees
+/.claude/

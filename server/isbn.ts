@@ -6,8 +6,3 @@ export function validIsbn13(isbn: string): boolean {
   );
   return (10 - sum % 10) % 10 === Number(isbn[12]);
 }
-
-export function normalizeRecognizedIsbn(value?: string | null): string | null {
-  const isbn = value?.replace(/\D/g, '') ?? '';
-  return validIsbn13(isbn) ? isbn : null;
-}

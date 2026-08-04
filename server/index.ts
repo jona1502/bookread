@@ -7,16 +7,17 @@ import { z, ZodError } from 'zod';
 import { prisma } from './prisma';
 import { hashPassword, newToken, tokenHash, verifyPassword } from './security';
 import { HttpError, metadataSource, readingStatus, requireUser, serializeBook } from './http';
-import { lookupMetadataByIsbn, searchMetadataCandidates } from './book-metadata';
-import { recognizeBookImage } from './book-recognition';
-import { normalizeRecognizedIsbn, validIsbn13 } from './isbn';
+import { lookupMetadataByIsbn } from './book-metadata';
+import { validIsbn13 } from './isbn';
 
 const app = Fastify({ logger: true, trustProxy: true });
 app.register(cors, { origin: true, credentials: false });
 app.register(helmet);
 app.register(rateLimit, { max: 120, timeWindow: '1 minute' });
 
-const credentialsSchema = z.object({ email: z.string().email().transform((value) => value.trim().toLowerCase()), password: z.string().min(8).max(128) });
+const emailSchema = z.string().email().transform((value) => value.trim().toLowerCase());
+const credentialsSchema = z.object({ email: emailSchema, password: z.string().min(8).max(128) });
+const signUpSchema = credentialsSchema.extend({ name: z.string().trim().min(1).max(100) });
 const statusSchema = z.enum(['unread', 'reading', 'read', 'paused']);
 const sourceSchema = z.enum(['google_books', 'open_library', 'manual']);
 const bookSchema = z.object({
@@ -27,11 +28,11 @@ const bookSchema = z.object({
   source: sourceSchema.default('manual'), status: statusSchema.default('unread'), notes: z.string().max(20000).default(''),
 });
 
-async function createSession(user: { id: string; email: string }) {
+async function createSession(user: { id: string; name: string; email: string; subscriptionPlan: string }) {
   const sessionToken = newToken();
   const days = Number(process.env.SESSION_TTL_DAYS || 30);
   await prisma.session.create({ data: { userId: user.id, tokenHash: tokenHash(sessionToken), expiresAt: new Date(Date.now() + days * 86400000) } });
-  return { sessionToken, user: { id: user.id, email: user.email } };
+  return { sessionToken, user: { id: user.id, name: user.name, email: user.email, subscriptionPlan: user.subscriptionPlan.toLowerCase() } };
 }
 
 app.setErrorHandler((error, _request, reply) => {
@@ -47,8 +48,8 @@ app.get('/health/live', async () => ({ status: 'ok' }));
 app.get('/health/ready', async () => { await prisma.$queryRaw`SELECT 1`; return { status: 'ready' }; });
 
 app.post('/v1/auth/sign-up', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (request, reply) => {
-  const input = credentialsSchema.parse(request.body);
-  const user = await prisma.user.create({ data: { email: input.email, passwordHash: await hashPassword(input.password) } });
+  const input = signUpSchema.parse(request.body);
+  const user = await prisma.user.create({ data: { name: input.name, email: input.email, passwordHash: await hashPassword(input.password) } });
   reply.status(201); return { requiresEmailVerification: !user.emailVerified };
 });
 
@@ -143,27 +144,40 @@ app.post('/v1/books/lookup', async (request) => {
   await prisma.bookMetadataCache.upsert({ where: { isbn13 }, update: { payload, fetchedAt: new Date() }, create: { isbn13, payload } }); return payload;
 });
 
-app.post('/v1/books/recognize', {
-  bodyLimit: 8_500_000,
-  config: { rateLimit: { max: 6, timeWindow: '1 minute' } },
-}, async (request) => {
-  await requireUser(request);
-  if (!process.env.OPENAI_API_KEY) throw new HttpError(503, 'RECOGNITION_NOT_CONFIGURED', 'Photo recognition is not configured');
+app.patch('/v1/account/profile', async (request) => {
+  const { user } = await requireUser(request);
   const input = z.object({
-    imageBase64: z.string().min(100).max(8_000_000).regex(/^[A-Za-z0-9+/]+={0,2}$/),
-    mimeType: z.enum(['image/jpeg', 'image/png']),
-    locale: z.string().trim().min(2).max(10).default('de'),
+    name: z.string().trim().min(1).max(100),
+    email: emailSchema,
+    currentPassword: z.string().max(128).optional(),
   }).parse(request.body);
-  try {
-    const extracted = await recognizeBookImage(input);
-    const isbn13 = normalizeRecognizedIsbn(extracted.isbn13);
-    const exact = isbn13 ? await lookupMetadataByIsbn(isbn13) : null;
-    const candidates = exact ? [exact] : await searchMetadataCandidates({ title: extracted.title, authors: extracted.authors });
-    return { found: candidates.length > 0, confidence: extracted.confidence, extracted: { ...extracted, isbn13 }, candidates };
-  } catch (error) {
-    app.log.error({ err: error }, 'Book photo recognition failed');
-    throw new HttpError(502, 'RECOGNITION_FAILED', 'Book photo could not be recognized');
+  if (input.email !== user.email && (!input.currentPassword || !await verifyPassword(input.currentPassword, user.passwordHash))) {
+    throw new HttpError(401, 'INVALID_PASSWORD', 'Current password is incorrect');
   }
+  const updated = await prisma.user.update({
+    where: { id: user.id },
+    data: { name: input.name, email: input.email },
+  });
+  return { user: { id: updated.id, name: updated.name, email: updated.email, subscriptionPlan: updated.subscriptionPlan.toLowerCase() } };
+});
+
+app.patch('/v1/account/password', {
+  config: { rateLimit: { max: 5, timeWindow: '15 minutes' } },
+}, async (request, reply) => {
+  const { user, session } = await requireUser(request);
+  const input = z.object({
+    currentPassword: z.string().min(8).max(128),
+    newPassword: z.string().min(8).max(128),
+  }).parse(request.body);
+  if (!await verifyPassword(input.currentPassword, user.passwordHash)) {
+    throw new HttpError(401, 'INVALID_PASSWORD', 'Current password is incorrect');
+  }
+  const passwordHash = await hashPassword(input.newPassword);
+  await prisma.$transaction([
+    prisma.user.update({ where: { id: user.id }, data: { passwordHash } }),
+    prisma.session.deleteMany({ where: { userId: user.id, id: { not: session.id } } }),
+  ]);
+  reply.status(204).send();
 });
 
 app.delete('/v1/account', async (request, reply) => {

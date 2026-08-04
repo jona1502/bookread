@@ -20,19 +20,12 @@ Voraussetzungen sind Node.js, npm und ein laufendes Docker Desktop.
 Für ein echtes Mobilgerät `EXPO_PUBLIC_API_URL` in `.env` auf die LAN-Adresse
 des Entwicklungsrechners setzen, beispielsweise `http://192.168.1.20:3000`.
 
-Für Buchmetadaten und die optionale Cover-/Buchrückenerkennung werden die
-folgenden ausschließlich serverseitigen Variablen verwendet:
+Für Buchmetadaten kann der folgende ausschließlich serverseitige API-Schlüssel
+verwendet werden:
 
 ```env
 GOOGLE_BOOKS_API_KEY=
-OPENAI_API_KEY=
-OPENAI_VISION_MODEL=gpt-5.6-luna
 ```
-
-Fotos werden für die Erkennung mit `store: false` an die OpenAI Responses API
-übertragen und von BookNest nicht gespeichert. Fotoerkennung ist pro Nutzer auf
-sechs Anfragen pro Minute begrenzt. Erkannte Angaben werden mit Google Books
-und Open Library abgeglichen, bevor ein Buch zur Auswahl angeboten wird.
 
 Weitere Befehle:
 
@@ -53,6 +46,9 @@ Unter `web/` liegt die Produktseite als eigenständiges Next.js-Projekt mit
 eigener `node_modules`. Sie ist bewusst nicht als npm-Workspace eingebunden,
 damit Metros Modulauflösung für die Expo-App unangetastet bleibt.
 
+Die Website tritt unter dem Namen **Shelvio** auf. Die App heißt im Code
+weiterhin `BookNest` — der Name ist bisher nur auf der Website umgestellt.
+
 `npm run dev` startet die Website auf Port `3001` mit. Einzeln geht es auch:
 
 - `npm run site`: nur die Website im Entwicklungsmodus
@@ -60,7 +56,9 @@ damit Metros Modulauflösung für die Expo-App unangetastet bleibt.
 - `npm run site:install`: Abhängigkeiten nachinstallieren; ein `npm install` im
   Wurzelverzeichnis erledigt das über `postinstall` bereits automatisch
 
-Inhalte und Links liegen gebündelt in `web/src/lib/site-config.ts`. Das Ziel
-des QR-Codes auf der Startseite kommt aus `NEXT_PUBLIC_EXPO_GO_URL`; die
-Vorlage dafür steht in `web/.env.example`. Die Farbwerte in
-`web/src/app/globals.css` spiegeln `src/constants/colors.ts` der App.
+Die Seite gibt es auf Deutsch und Englisch unter `/de` und `/en`; `/` leitet
+auf `/de` weiter. Die Texte beider Sprachen liegen in `web/src/content/`.
+
+Der QR-Code für Expo Go liegt auf der unverlinkten Seite `/de/beta` und liest
+sein Ziel aus `NEXT_PUBLIC_EXPO_GO_URL`; die Vorlage steht in
+`web/.env.example`. Details in `web/README.md`.

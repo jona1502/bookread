@@ -15,8 +15,8 @@ export function Button({ title, onPress, disabled, variant = 'primary', loading 
 }) {
   return <Pressable accessibilityRole="button" onPress={onPress} disabled={disabled || loading}
     style={({ pressed }) => [styles.button, styles[variant], (disabled || loading) && styles.disabled, pressed && styles.pressed]}>
-    {loading ? <ActivityIndicator color={variant === 'primary' ? colors.white : colors.primary} /> :
-      <Text style={[styles.buttonText, variant !== 'primary' && styles.secondaryText, variant === 'danger' && styles.dangerText]}>{title}</Text>}
+    {loading ? <ActivityIndicator color={variant === 'primary' || variant === 'danger' ? colors.white : colors.primary} /> :
+      <Text style={[styles.buttonText, variant !== 'primary' && variant !== 'danger' && styles.secondaryText]}>{title}</Text>}
   </Pressable>;
 }
 
@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background }, scroll: { padding: 20, gap: 16 },
   button: { minHeight: 50, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
   primary: { backgroundColor: colors.primary }, secondary: { backgroundColor: colors.primarySoft },
-  danger: { backgroundColor: colors.dangerSoft }, ghost: { backgroundColor: 'transparent' },
+  danger: { backgroundColor: colors.danger }, ghost: { backgroundColor: 'transparent' },
   buttonText: { color: colors.white, fontSize: 16, fontWeight: '700' }, secondaryText: { color: colors.primary },
   dangerText: { color: colors.danger }, disabled: { opacity: 0.45 }, pressed: { opacity: 0.8 },
   field: { gap: 6 }, label: { fontSize: 14, fontWeight: '600', color: colors.ink },

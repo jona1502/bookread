@@ -13,7 +13,9 @@ const sessionStorage = {
   remove: () => Platform.OS === 'web' ? AsyncStorage.removeItem(sessionKey) : SecureStore.deleteItemAsync(sessionKey),
 };
 
-export type ApiSession = { sessionToken: string; user: { id: string; email: string } };
+export type SubscriptionPlan = 'free' | 'plus' | 'family';
+export type ApiUser = { id: string; name: string; email: string; subscriptionPlan: SubscriptionPlan };
+export type ApiSession = { sessionToken: string; user: ApiUser };
 
 export async function readStoredSession(): Promise<ApiSession | null> {
   const value = await sessionStorage.get();

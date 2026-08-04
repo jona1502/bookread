@@ -23,18 +23,3 @@ export type LibraryBook = BookDraft & {
 };
 
 export type BookLookupResult = { found: boolean; book: BookDraft };
-
-export type BookRecognitionResult = {
-  found: boolean;
-  confidence: number;
-  extracted: {
-    isbn13: string | null;
-    title: string | null;
-    authors: string[];
-    publisher: string | null;
-    language: string | null;
-    visibleText: string[];
-    confidence: number;
-  };
-  candidates: BookDraft[];
-};
