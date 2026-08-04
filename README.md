@@ -47,6 +47,26 @@ Prüfungen: `npm test`, `npm run typecheck` und `npm run lint`.
 Die zuletzt geladene Bibliothek wird lokal gecacht. Änderungen und Scans
 benötigen in Version 1 eine Internetverbindung.
 
+## Admin-Account
+
+Sind `ADMIN_EMAIL` und `ADMIN_PASSWORD` in `.env` gesetzt, legt die API diesen
+Account beim Start automatisch an. Damit lässt sich die Anmeldung ohne
+vorherige Registrierung durchführen — sowohl in der App (`npm run mobile`) als
+auch im Browser (`npm run web`), da beide dieselbe API und dieselben
+Anmeldemasken nutzen.
+
+```env
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=mindestens8zeichen
+```
+
+Weicht das Passwort in der `.env` vom gespeicherten ab, wird es beim nächsten
+API-Start übernommen und bestehende Sitzungen dieses Accounts werden beendet.
+Ein zu kurzes Passwort (unter acht Zeichen) würde die Anmeldung abweisen; in
+dem Fall wird der Account nicht angelegt und die API protokolliert eine
+Warnung. Der Account hat dieselben Rechte wie jeder andere Nutzer — ein
+Rollenkonzept gibt es bisher nicht.
+
 ## Website
 
 Unter `web/` liegt die Produktseite als eigenständiges Next.js-Projekt mit
