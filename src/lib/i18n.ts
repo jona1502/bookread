@@ -3,10 +3,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { Platform } from 'react-native';
+import { brand } from '@/constants/brand';
 
 const resources = {
   de: { translation: {
-    appName: 'BookNest', library: 'Bibliothek', scan: 'Scannen', settings: 'Einstellungen',
+    appName: 'Bookstate', library: 'Bibliothek', scan: 'Scannen', settings: 'Einstellungen',
     signIn: 'Anmelden', signUp: 'Konto erstellen', name: 'Name', email: 'E-Mail', password: 'Passwort',
     confirmPassword: 'Passwort wiederholen', forgotPassword: 'Passwort vergessen?',
     resetPassword: 'Reset-Link senden', noAccount: 'Noch kein Konto?', haveAccount: 'Schon registriert?',
@@ -49,7 +50,7 @@ const resources = {
     newPassword: 'Neues Passwort', passwordUpdated: 'Dein Passwort wurde geändert.',
   } },
   en: { translation: {
-    appName: 'BookNest', library: 'Library', scan: 'Scan', settings: 'Settings',
+    appName: 'Bookstate', library: 'Library', scan: 'Scan', settings: 'Settings',
     signIn: 'Sign in', signUp: 'Create account', name: 'Name', email: 'Email', password: 'Password',
     confirmPassword: 'Repeat password', forgotPassword: 'Forgot password?', resetPassword: 'Send reset link',
     noAccount: 'No account yet?', haveAccount: 'Already registered?',
@@ -97,14 +98,21 @@ const resources = {
 const deviceLanguage = Intl.DateTimeFormat().resolvedOptions().locale.startsWith('en') ? 'en' : 'de';
 i18n.use(initReactI18next).init({ resources, lng: deviceLanguage, fallbackLng: 'de', interpolation: { escapeValue: false } });
 if (Platform.OS !== 'web' || typeof window !== 'undefined') {
-  AsyncStorage.getItem('booknest-language').then((value) => {
-    if (value === 'de' || value === 'en') i18n.changeLanguage(value);
-  });
+  (async () => {
+    let value = await AsyncStorage.getItem(brand.storage.language);
+    if (!value) {
+      value = await AsyncStorage.getItem(brand.legacyStorage.language);
+      if (value) await AsyncStorage.setItem(brand.storage.language, value);
+    }
+    await AsyncStorage.removeItem(brand.legacyStorage.language);
+    if (value === 'de' || value === 'en') await i18n.changeLanguage(value);
+  })();
 }
 
 export async function setAppLanguage(language: 'de' | 'en') {
   await i18n.changeLanguage(language);
-  await AsyncStorage.setItem('booknest-language', language);
+  await AsyncStorage.setItem(brand.storage.language, language);
+  await AsyncStorage.removeItem(brand.legacyStorage.language);
 }
 
 export default i18n;

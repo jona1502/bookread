@@ -5,6 +5,6 @@ export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: { path: 'prisma/migrations' },
   datasource: {
-    url: process.env.DATABASE_URL ?? 'postgresql://booknest:booknest@localhost:5432/booknest',
+    url: process.env.DATABASE_URL ?? 'postgresql://bookstate:bookstate@localhost:5432/bookstate',
   },
 });

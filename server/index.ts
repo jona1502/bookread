@@ -65,7 +65,7 @@ app.post('/v1/auth/sign-out', async (request, reply) => {
 });
 
 app.post('/v1/auth/request-password-reset', { config: { rateLimit: { max: 5, timeWindow: '15 minutes' } } }, async (request, reply) => {
-  const input = z.object({ email: z.string().email().transform((value) => value.trim().toLowerCase()), callbackUrl: z.string().startsWith('booknest://') }).parse(request.body);
+  const input = z.object({ email: z.string().email().transform((value) => value.trim().toLowerCase()), callbackUrl: z.string().startsWith('bookstate://') }).parse(request.body);
   const user = await prisma.user.findUnique({ where: { email: input.email } });
   if (user) {
     const token = newToken();

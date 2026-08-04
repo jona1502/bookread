@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "BookNest",
-    "slug": "booknest",
+    "name": "Bookstate",
+    "slug": "bookstate",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "booknest",
+    "scheme": "bookstate",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.muhrindustries.booknest"
+      "bundleIdentifier": "com.muhrindustries.bookstate"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +19,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.muhrindustries.booknest"
+      "package": "com.muhrindustries.bookstate"
     },
     "web": {
       "output": "static",
@@ -30,7 +30,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow BookNest to scan book barcodes.",
+          "cameraPermission": "Allow Bookstate to scan book barcodes.",
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
         }
