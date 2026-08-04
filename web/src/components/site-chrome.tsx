@@ -1,74 +1,91 @@
-import { BookNestMark } from "@/components/icons";
-import { navLinks, siteConfig } from "@/lib/site-config";
+import Link from "next/link";
+import type { Content } from "@/content/de";
+import { ShelvioMark } from "@/components/icons";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { localePath, siteConfig, type Locale } from "@/lib/site-config";
 
-export function SiteHeader() {
+type ChromeProps = { c: Content; lang: Locale };
+
+export function SiteHeader({ c, lang }: ChromeProps) {
   return (
     <header className="sticky top-0 z-50 border-b border-line/70 bg-paper/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5">
-        <a
-          href="#top"
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
+        <Link
+          href={`/${lang}`}
           className="flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
         >
-          <BookNestMark className="size-8 text-forest" />
+          <ShelvioMark className="size-8 text-forest" />
           <span className="font-display text-lg font-semibold tracking-tight">
             {siteConfig.name}
           </span>
-        </a>
+        </Link>
 
         <nav className="hidden items-center gap-7 md:flex">
-          {navLinks.map((link) => (
-            <a
+          {c.nav.links.map((link) => (
+            <Link
               key={link.href}
-              href={link.href}
+              href={localePath(lang, link.href)}
               className="text-sm font-medium text-muted transition-colors hover:text-ink"
             >
               {link.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
-        <a
-          href="#testen"
-          className="rounded-full bg-forest px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-        >
-          Ausprobieren
-        </a>
+        <div className="flex items-center gap-2.5">
+          <LanguageSwitcher current={lang} label={c.nav.switchLabel} />
+          <Link
+            href={localePath(lang, "#preise")}
+            className="hidden rounded-full bg-forest px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 sm:block"
+          >
+            {c.nav.cta}
+          </Link>
+        </div>
       </div>
     </header>
   );
 }
 
-export function SiteFooter() {
+export function SiteFooter({ c, lang }: ChromeProps) {
   return (
     <footer className="mt-auto border-t border-line bg-surface">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2.5">
-          <BookNestMark className="size-7 text-forest" />
-          <div>
-            <p className="font-display text-base font-semibold">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="lg:col-span-2">
+          <div className="flex items-center gap-2.5">
+            <ShelvioMark className="size-8 text-forest" />
+            <span className="font-display text-lg font-semibold">
               {siteConfig.name}
-            </p>
-            <p className="text-xs text-muted">{siteConfig.tagline}</p>
+            </span>
           </div>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">
+            {c.meta.tagline} {c.footer.blurb}
+          </p>
         </div>
 
-        <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
-          {navLinks.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="transition-colors hover:text-ink"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
+        {c.footer.groups.map((group) => (
+          <nav key={group.group}>
+            <p className="text-xs font-semibold tracking-[0.18em] text-muted uppercase">
+              {group.group}
+            </p>
+            <ul className="mt-4 space-y-2.5">
+              {group.items.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={localePath(lang, item.href)}
+                    className="text-sm text-muted transition-colors hover:text-ink"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
       </div>
 
       <div className="border-t border-line/70">
         <p className="mx-auto max-w-6xl px-5 py-4 text-xs text-muted">
-          Ein Projekt für iOS und Android. Gebaut mit Expo, Fastify und
-          PostgreSQL.
+          © {new Date().getFullYear()} {siteConfig.name}. {c.footer.rights}
         </p>
       </div>
     </footer>

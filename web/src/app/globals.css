@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 /*
- * Die Farbwerte sind bewusst identisch mit src/constants/colors.ts der
- * Expo-App. Wer dort etwas ändert, sollte es hier mitziehen.
+ * Die mittleren Töne sind identisch mit src/constants/colors.ts der App.
+ * Dazu kommen zwei dunkle Grüntöne, die es dort nicht gibt: die Website
+ * braucht sie für den dunklen Einstieg, die App nicht.
  */
 @theme {
   --color-paper: #f7f4ed;
@@ -15,6 +16,9 @@
   --color-amber: #9a6700;
   --color-danger: #b42318;
 
+  --color-deep: #102019;
+  --color-deep-soft: #1c3d2c;
+
   --font-display: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
 }
@@ -25,19 +29,63 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Feines Papierkorn, damit die Creme-Fläche nicht flach wirkt. */
-.paper-grain::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.4;
-  background-image: radial-gradient(
-    circle at 1px 1px,
-    rgba(23, 33, 27, 0.06) 1px,
-    transparent 0
-  );
-  background-size: 22px 22px;
+/*
+ * Telefon in den Maßen des iPhone 17: 402 × 874 logische Punkte Bildfläche,
+ * dazu 11 px Rahmen ringsum. Die Innenmaße bleiben fix, damit das Layout der
+ * nachgebauten App stimmt; skaliert wird das fertige Gerät als Ganzes.
+ */
+.phone-shell {
+  --screen-w: 402px;
+  --screen-h: 874px;
+  --bezel: 11px;
+  --device-w: calc(var(--screen-w) + 2 * var(--bezel));
+  --device-h: calc(var(--screen-h) + 2 * var(--bezel));
+  /* Einzige Stellschraube für die Darstellungsgröße. */
+  --phone-scale: 0.6;
+
+  flex: none;
+  width: calc(var(--device-w) * var(--phone-scale));
+  height: calc(var(--device-h) * var(--phone-scale));
+}
+
+.phone-device {
+  width: var(--device-w);
+  height: var(--device-h);
+  padding: var(--bezel);
+  transform: scale(var(--phone-scale));
+  transform-origin: top left;
+}
+
+.phone-screen {
+  width: var(--screen-w);
+  height: var(--screen-h);
+}
+
+@media (min-width: 480px) {
+  .phone-shell {
+    --phone-scale: 0.68;
+  }
+}
+
+@media (min-width: 1024px) {
+  .phone-shell {
+    --phone-scale: 0.62;
+  }
+}
+
+@media (min-width: 1280px) {
+  .phone-shell {
+    --phone-scale: 0.7;
+  }
+}
+
+/* Scrollbereich des Telefons: rollbar, aber ohne sichtbare Leiste. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -7,6 +7,23 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(import.meta.dirname),
   },
+
+  // Alle Seiten liegen unter /de und /en. Die Wurzel führt auf die
+  // Standardsprache; bewusst als Weiterleitung statt über einen Proxy, damit
+  // die Seite vollständig statisch bleibt.
+  async redirects() {
+    return [
+      { source: "/", destination: "/de", permanent: false },
+      { source: "/beta", destination: "/de/beta", permanent: false },
+      { source: "/impressum", destination: "/de/impressum", permanent: false },
+      {
+        source: "/datenschutz",
+        destination: "/de/datenschutz",
+        permanent: false,
+      },
+      { source: "/agb", destination: "/de/agb", permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;
