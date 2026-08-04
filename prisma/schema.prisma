@@ -1,0 +1,89 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../server/generated/prisma"
+  runtime             = "nodejs"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ReadingStatus {
+  UNREAD
+  READING
+  READ
+  PAUSED
+}
+
+enum MetadataSource {
+  GOOGLE_BOOKS
+  OPEN_LIBRARY
+  MANUAL
+}
+
+model User {
+  id            String          @id @default(uuid()) @db.Uuid
+  email         String          @unique
+  passwordHash  String
+  emailVerified Boolean         @default(true)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  sessions      Session[]
+  resets        PasswordReset[]
+  books         Book[]
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordReset {
+  id        String    @id @default(uuid()) @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Book {
+  id             String         @id @default(uuid()) @db.Uuid
+  userId         String         @db.Uuid
+  isbn13         String
+  isbn10         String?
+  title          String
+  authors        String[]       @default([])
+  publisher      String?
+  publishedDate  String?
+  language       String?
+  description    String?
+  coverUrl       String?
+  metadataSource MetadataSource @default(MANUAL)
+  status         ReadingStatus  @default(UNREAD)
+  notes          String         @default("")
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, isbn13])
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+model BookMetadataCache {
+  isbn13   String   @id
+  payload  Json
+  fetchedAt DateTime @default(now())
+}
