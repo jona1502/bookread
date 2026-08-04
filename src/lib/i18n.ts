@@ -32,7 +32,7 @@ const resources = {
     changePassword: 'Passwort ändern', confirmNewPassword: 'Neues Passwort wiederholen',
     saveProfile: 'Kontodaten speichern', profileUpdated: 'Deine Kontodaten wurden gespeichert.',
     subscription: 'Dein Abo', currentPlan: 'Aktueller Tarif',
-    freePlan: 'Frei', plusPlan: 'Plus', familyPlan: 'Familie',
+    freePlan: 'Kostenlos', plusPlan: 'Plus', familyPlan: 'Familie',
     freePlanDescription: 'Kostenloser Tarif', plusPlanDescription: 'Unbegrenzte persönliche Bibliothek',
     familyPlanDescription: 'Gemeinsame Bibliothek für die Familie',
     german: 'Deutsch', english: 'Englisch', deleteAccount: 'Konto endgültig löschen',

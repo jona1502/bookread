@@ -143,7 +143,7 @@ export const de = {
     plans: [
       {
         id: "free",
-        name: "Frei",
+        name: "Kostenlos",
         pitch: "Für alle, die erstmal sehen wollen, was im Regal steht.",
         monthly: 0,
         yearly: 0,
