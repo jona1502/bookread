@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/*
+ * Die Farbwerte sind bewusst identisch mit src/constants/colors.ts der
+ * Expo-App. Wer dort etwas ändert, sollte es hier mitziehen.
+ */
+@theme {
+  --color-paper: #f7f4ed;
+  --color-surface: #ffffff;
+  --color-ink: #17211b;
+  --color-muted: #667068;
+  --color-forest: #246b4a;
+  --color-forest-soft: #dcece2;
+  --color-line: #dde2dc;
+  --color-amber: #9a6700;
+  --color-danger: #b42318;
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Feines Papierkorn, damit die Creme-Fläche nicht flach wirkt. */
+.paper-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.4;
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(23, 33, 27, 0.06) 1px,
+    transparent 0
+  );
+  background-size: 22px 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
