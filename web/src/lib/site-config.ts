@@ -3,11 +3,11 @@
  */
 
 export const siteConfig = {
-  name: "Shelvio",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://shelvio.example",
+  name: "Bookstate",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://bookstate.example",
   /** Ziel aller Warteliste-Schaltflächen, solange es keine Anmeldung gibt. */
   waitlistEmail:
-    process.env.NEXT_PUBLIC_WAITLIST_EMAIL ?? "hallo@shelvio.example",
+    process.env.NEXT_PUBLIC_WAITLIST_EMAIL ?? "hallo@bookstate.example",
 } as const;
 
 /**

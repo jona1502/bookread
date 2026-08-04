@@ -1,10 +1,10 @@
-# Shelvio Website
+# Bookstate Website
 
 Produktseite zur App. Eigenständiges Next.js-Projekt mit eigener
 `node_modules`, bewusst nicht als npm-Workspace eingebunden, damit Metros
 Modulauflösung für die Expo-App unangetastet bleibt.
 
-Achtung: Die App heißt im Code noch `BookNest` — siehe `app.json` und
+Achtung: Die App heißt im Code noch `Bookstate` — siehe `app.json` und
 `src/lib/i18n.ts` im Wurzelverzeichnis. Der Name wurde bisher nur auf der
 Website umgestellt.
 

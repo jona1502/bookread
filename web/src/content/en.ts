@@ -8,7 +8,7 @@ export const en: Content = {
   meta: {
     tagline: "Your shelf, wherever you are.",
     description:
-      "Shelvio scans your books in seconds and turns your shelf into a searchable library — with reading status, notes and everything you own.",
+      "Bookstate scans your books in seconds and turns your shelf into a searchable library — with reading status, notes and everything you own.",
   },
 
   nav: {
@@ -30,7 +30,7 @@ export const en: Content = {
   problems: {
     eyebrow: "Why",
     title: "A shelf is a lovely piece of furniture and a terrible index.",
-    lead: "It looks good, but it answers no questions. That is where Shelvio comes in.",
+    lead: "It looks good, but it answers no questions. That is where Bookstate comes in.",
     items: [
       {
         title: "Do I already own this?",
@@ -54,7 +54,7 @@ export const en: Content = {
       {
         number: "01",
         title: "Scan",
-        body: "Point the camera at the barcode on the back. Shelvio reads EAN-13 and QR codes live, with no shutter button.",
+        body: "Point the camera at the barcode on the back. Bookstate reads EAN-13 and QR codes live, with no shutter button.",
       },
       {
         number: "02",
@@ -72,7 +72,7 @@ export const en: Content = {
   features: {
     eyebrow: "Features",
     title: "Built for people who own too many books",
-    lead: "No social feeds, no recommendation engine, no reading goals. Shelvio manages what belongs to you.",
+    lead: "No social feeds, no recommendation engine, no reading goals. Bookstate manages what belongs to you.",
     items: [
       {
         icon: "barcode",
@@ -89,7 +89,7 @@ export const en: Content = {
         icon: "sparkle",
         eyebrow: "Photo recognition",
         title: "No barcode? A photo will do.",
-        body: "Older editions, second-hand finds, damaged backs: photograph the cover or spine and Shelvio suggests matching titles to choose from.",
+        body: "Older editions, second-hand finds, damaged backs: photograph the cover or spine and Bookstate suggests matching titles to choose from.",
         points: [
           "Reads title and author",
           "You choose, it doesn't guess",
@@ -228,7 +228,7 @@ export const en: Content = {
     items: [
       {
         title: "No ads, no reselling",
-        body: "Shelvio earns from subscriptions. That means we never have to turn your library into revenue.",
+        body: "Bookstate earns from subscriptions. That means we never have to turn your library into revenue.",
       },
       {
         title: "No tracker in the app",
@@ -243,7 +243,7 @@ export const en: Content = {
 
   finalCta: {
     title: "Catalogue your shelf once. Never again after that.",
-    body: "Shelvio is not in the stores yet. Sign up and we will let you know the moment it is.",
+    body: "Bookstate is not in the stores yet. Sign up and we will let you know the moment it is.",
     cta: "Join the waitlist",
     note: "One email at launch. Nothing else.",
   },

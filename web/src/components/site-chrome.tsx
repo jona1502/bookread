@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Content } from "@/content/de";
-import { ShelvioMark } from "@/components/icons";
+import { BookstateMark } from "@/components/icons";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { localePath, siteConfig, type Locale } from "@/lib/site-config";
 
@@ -14,7 +14,7 @@ export function SiteHeader({ c, lang }: ChromeProps) {
           href={`/${lang}`}
           className="flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
         >
-          <ShelvioMark className="size-8 text-forest" />
+          <BookstateMark className="size-8 text-forest" />
           <span className="font-display text-lg font-semibold tracking-tight">
             {siteConfig.name}
           </span>
@@ -52,7 +52,7 @@ export function SiteFooter({ c, lang }: ChromeProps) {
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="lg:col-span-2">
           <div className="flex items-center gap-2.5">
-            <ShelvioMark className="size-8 text-forest" />
+            <BookstateMark className="size-8 text-forest" />
             <span className="font-display text-lg font-semibold">
               {siteConfig.name}
             </span>

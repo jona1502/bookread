@@ -9,7 +9,7 @@ export const de = {
   meta: {
     tagline: "Dein Regal. Immer dabei.",
     description:
-      "Shelvio scannt deine Bücher in Sekunden und macht aus deinem Regal eine durchsuchbare Bibliothek — mit Lesestatus, Notizen und allem, was du besitzt.",
+      "Bookstate scannt deine Bücher in Sekunden und macht aus deinem Regal eine durchsuchbare Bibliothek — mit Lesestatus, Notizen und allem, was du besitzt.",
   },
 
   nav: {
@@ -36,7 +36,7 @@ export const de = {
     eyebrow: "Warum",
     title:
       "Ein Regal ist ein schönes Möbelstück und ein schlechtes Verzeichnis.",
-    lead: "Es sieht gut aus, aber es beantwortet keine Frage. Genau da setzt Shelvio an.",
+    lead: "Es sieht gut aus, aber es beantwortet keine Frage. Genau da setzt Bookstate an.",
     items: [
       {
         title: "Hab ich das schon?",
@@ -60,7 +60,7 @@ export const de = {
       {
         number: "01",
         title: "Scannen",
-        body: "Halte den Barcode auf der Rückseite in die Kamera. Shelvio erkennt EAN-13 und QR-Codes live, ohne Auslöser.",
+        body: "Halte den Barcode auf der Rückseite in die Kamera. Bookstate erkennt EAN-13 und QR-Codes live, ohne Auslöser.",
       },
       {
         number: "02",
@@ -78,7 +78,7 @@ export const de = {
   features: {
     eyebrow: "Funktionen",
     title: "Gebaut für Menschen, die zu viele Bücher haben",
-    lead: "Keine sozialen Feeds, keine Empfehlungsalgorithmen, keine Leseziele. Shelvio verwaltet, was dir gehört.",
+    lead: "Keine sozialen Feeds, keine Empfehlungsalgorithmen, keine Leseziele. Bookstate verwaltet, was dir gehört.",
     items: [
       {
         icon: "barcode",
@@ -95,7 +95,7 @@ export const de = {
         icon: "sparkle",
         eyebrow: "Fotoerkennung",
         title: "Kein Barcode? Foto genügt.",
-        body: "Alte Ausgaben, Antiquariat, beschädigte Rückseiten: Fotografiere Cover oder Buchrücken, und Shelvio schlägt passende Titel zur Auswahl vor.",
+        body: "Alte Ausgaben, Antiquariat, beschädigte Rückseiten: Fotografiere Cover oder Buchrücken, und Bookstate schlägt passende Titel zur Auswahl vor.",
         points: [
           "Erkennt Titel und Autor",
           "Auswahl statt Raten",
@@ -236,7 +236,7 @@ export const de = {
     items: [
       {
         title: "Keine Werbung, kein Weiterverkauf",
-        body: "Shelvio verdient an Abos. Deshalb müssen wir deine Bibliothek nicht zu Geld machen.",
+        body: "Bookstate verdient an Abos. Deshalb müssen wir deine Bibliothek nicht zu Geld machen.",
       },
       {
         title: "Kein Tracker in der App",
@@ -251,7 +251,7 @@ export const de = {
 
   finalCta: {
     title: "Schreib dein Regal einmal ab. Danach nie wieder.",
-    body: "Shelvio ist noch nicht im Store. Trag dich ein, dann bekommst du Bescheid, sobald es losgeht.",
+    body: "Bookstate ist noch nicht im Store. Trag dich ein, dann bekommst du Bescheid, sobald es losgeht.",
     cta: "Auf die Warteliste",
     note: "Eine Mail zum Start. Sonst nichts.",
   },
