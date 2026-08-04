@@ -1,35 +1,16 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Screen } from '@/components/core';
-import { colors } from '@/constants/colors';
+import { Icon } from '@/components/nativewindui/icon';
+import { Text } from '@/components/nativewindui/text';
 import { useAuth } from '@/providers/app-provider';
 
 export default function SubscriptionSettingsScreen() {
-  const { t } = useTranslation(); const { user } = useAuth();
-  const plan = user?.subscriptionPlan ?? 'free';
+  const { t } = useTranslation(); const { user } = useAuth(); const plan = user?.subscriptionPlan ?? 'free';
   const planName = t(plan === 'free' ? 'freePlan' : plan === 'plus' ? 'plusPlan' : 'familyPlan');
   const description = t(plan === 'free' ? 'freePlanDescription' : plan === 'plus' ? 'plusPlanDescription' : 'familyPlanDescription');
-
-  return <Screen scroll>
-    <Text style={styles.section}>{t('subscription')}</Text>
-    <View style={styles.card}>
-      <Text style={styles.label}>{t('currentPlan')}</Text>
-      <Text style={styles.plan}>{planName}</Text>
-      <Text style={styles.description}>{description}</Text>
-    </View>
-    <Text style={styles.section}>{t('payments')}</Text>
-    <View style={styles.card}>
-      <Text style={styles.label}>{t('paymentMethod')}</Text>
-      <Text style={styles.value}>{t('noPaymentMethod')}</Text>
-    </View>
+  return <Screen scroll><Text variant="caption" tone="brand" className="uppercase tracking-[1.5px]">{t('subscription')}</Text>
+    <View className="overflow-hidden rounded-[28px] bg-forest p-6"><View className="mb-8 flex-row items-start justify-between"><View className="h-12 w-12 items-center justify-center rounded-2xl bg-white/15"><Icon name="bookmark" size={22} color="#FFFFFF" /></View><Text variant="caption" tone="inverse" className="rounded-full bg-white/15 px-3 py-2">BookNest</Text></View><Text variant="caption" tone="inverse" className="opacity-60">{t('currentPlan')}</Text><Text variant="display" tone="inverse" className="mt-1">{planName}</Text><Text variant="body" tone="inverse" className="mt-2 opacity-70">{description}</Text></View>
+    <Text variant="heading">{t('payments')}</Text><View className="flex-row items-center rounded-[24px] border border-line bg-paper p-5"><View className="mr-4 h-12 w-12 items-center justify-center rounded-2xl bg-sage"><Icon name="credit-card" size={21} color="#174B35" /></View><View className="flex-1"><Text variant="caption" tone="muted">{t('paymentMethod')}</Text><Text variant="body" className="mt-1 font-bold">{t('noPaymentMethod')}</Text></View></View>
   </Screen>;
 }
-
-const styles = StyleSheet.create({
-  section: { color: colors.ink, fontSize: 18, fontWeight: '800', marginTop: 4 },
-  card: { backgroundColor: colors.surface, borderRadius: 16, padding: 18, gap: 7, borderWidth: 1, borderColor: colors.border },
-  label: { color: colors.muted, fontSize: 13, fontWeight: '600' },
-  plan: { color: colors.primary, fontSize: 26, fontWeight: '800' },
-  value: { color: colors.ink, fontSize: 16, fontWeight: '600' },
-  description: { color: colors.muted, lineHeight: 20 },
-});
