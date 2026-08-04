@@ -1,4 +1,4 @@
-import { tva, type VariantProps } from '@gluestack-ui/nativewind-utils';
+import { tva, type VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 import { ActivityIndicator, Pressable, type PressableProps } from 'react-native';
 import { Text } from '@/components/nativewindui/text';
 import { cn } from '@/lib/cn';

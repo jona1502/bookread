@@ -1,7 +1,9 @@
 module.exports = function (api) {
   api.cache(true);
   return {
-    presets: [['babel-preset-expo', { jsxImportSource: 'nativewind' }], 'nativewind/babel'],
+    // Expo SDK 54 already owns the automatic JSX transform. Adding the
+    // NativeWind preset would register a second transform in development.
+    presets: [['babel-preset-expo', { jsxImportSource: 'nativewind' }]],
     plugins: ['react-native-worklets/plugin'],
   };
 };
