@@ -17,6 +17,20 @@ Voraussetzungen sind Node.js, npm und ein laufendes Docker Desktop.
 Für ein echtes Mobilgerät `EXPO_PUBLIC_API_URL` in `.env` auf die LAN-Adresse
 des Entwicklungsrechners setzen, beispielsweise `http://192.168.1.20:3000`.
 
+Für Buchmetadaten und die optionale Cover-/Buchrückenerkennung werden die
+folgenden ausschließlich serverseitigen Variablen verwendet:
+
+```env
+GOOGLE_BOOKS_API_KEY=
+OPENAI_API_KEY=
+OPENAI_VISION_MODEL=gpt-5.6-luna
+```
+
+Fotos werden für die Erkennung mit `store: false` an die OpenAI Responses API
+übertragen und von BookNest nicht gespeichert. Fotoerkennung ist pro Nutzer auf
+sechs Anfragen pro Minute begrenzt. Erkannte Angaben werden mit Google Books
+und Open Library abgeglichen, bevor ein Buch zur Auswahl angeboten wird.
+
 Weitere Befehle:
 
 - `npm run api`: nur die Fastify-API im Watch-Modus

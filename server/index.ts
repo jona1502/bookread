@@ -7,7 +7,9 @@ import { z, ZodError } from 'zod';
 import { prisma } from './prisma';
 import { hashPassword, newToken, tokenHash, verifyPassword } from './security';
 import { HttpError, metadataSource, readingStatus, requireUser, serializeBook } from './http';
-import type { Prisma } from './generated/prisma/client';
+import { lookupMetadataByIsbn, searchMetadataCandidates } from './book-metadata';
+import { recognizeBookImage } from './book-recognition';
+import { normalizeRecognizedIsbn, validIsbn13 } from './isbn';
 
 const app = Fastify({ logger: true, trustProxy: true });
 app.register(cors, { origin: true, credentials: false });
@@ -24,12 +26,6 @@ const bookSchema = z.object({
   description: z.string().trim().max(20000).nullable().optional(), coverUrl: z.string().url().max(2000).nullable().optional(),
   source: sourceSchema.default('manual'), status: statusSchema.default('unread'), notes: z.string().max(20000).default(''),
 });
-
-function validIsbn13(isbn: string) {
-  if (!/^97[89]\d{10}$/.test(isbn)) return false;
-  const sum = [...isbn.slice(0, 12)].reduce((total, digit, index) => total + Number(digit) * (index % 2 ? 3 : 1), 0);
-  return (10 - sum % 10) % 10 === Number(isbn[12]);
-}
 
 async function createSession(user: { id: string; email: string }) {
   const sessionToken = newToken();
@@ -142,24 +138,32 @@ app.post('/v1/books/lookup', async (request) => {
   if (!validIsbn13(isbn13)) throw new HttpError(400, 'INVALID_ISBN', 'Invalid ISBN-13');
   const cached = await prisma.bookMetadataCache.findUnique({ where: { isbn13 } });
   if (cached && Date.now() - cached.fetchedAt.getTime() < 30 * 86400000) return cached.payload;
-  let book: Prisma.InputJsonObject | null = null;
-  try {
-    const url = new URL('https://www.googleapis.com/books/v1/volumes'); url.searchParams.set('q', `isbn:${isbn13}`); url.searchParams.set('maxResults', '1');
-    if (process.env.GOOGLE_BOOKS_API_KEY) url.searchParams.set('key', process.env.GOOGLE_BOOKS_API_KEY);
-    const response = await fetch(url, { signal: AbortSignal.timeout(6000) }); const result = response.ok ? await response.json() as any : null; const info = result?.items?.[0]?.volumeInfo;
-    if (info?.title) book = { isbn13, isbn10: info.industryIdentifiers?.find((item: any) => item.type === 'ISBN_10')?.identifier ?? null,
-      title: info.title, authors: info.authors ?? [], publisher: info.publisher ?? null, publishedDate: info.publishedDate ?? null,
-      language: info.language ?? null, description: info.description ?? null,
-      coverUrl: (info.imageLinks?.large || info.imageLinks?.medium || info.imageLinks?.thumbnail || null)?.replace('http:', 'https:'), source: 'google_books' };
-  } catch { /* use fallback */ }
-  if (!book) try {
-    const response = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn13}&jscmd=data&format=json`, { headers: { 'User-Agent': 'BookNest/1.0 (privacy@muhrindustries.com)' }, signal: AbortSignal.timeout(6000) });
-    const info = response.ok ? (await response.json() as any)[`ISBN:${isbn13}`] : null;
-    if (info?.title) book = { isbn13, title: info.title, authors: info.authors?.map((author: any) => author.name) ?? [], publisher: info.publishers?.[0]?.name ?? null,
-      publishedDate: info.publish_date ?? null, description: null, coverUrl: info.cover?.large || info.cover?.medium || null, language: null, source: 'open_library' };
-  } catch { /* use manual fallback */ }
+  const book = await lookupMetadataByIsbn(isbn13);
   const payload = { found: Boolean(book), book: book ?? { isbn13, title: '', authors: [], source: 'manual' } };
   await prisma.bookMetadataCache.upsert({ where: { isbn13 }, update: { payload, fetchedAt: new Date() }, create: { isbn13, payload } }); return payload;
+});
+
+app.post('/v1/books/recognize', {
+  bodyLimit: 8_500_000,
+  config: { rateLimit: { max: 6, timeWindow: '1 minute' } },
+}, async (request) => {
+  await requireUser(request);
+  if (!process.env.OPENAI_API_KEY) throw new HttpError(503, 'RECOGNITION_NOT_CONFIGURED', 'Photo recognition is not configured');
+  const input = z.object({
+    imageBase64: z.string().min(100).max(8_000_000).regex(/^[A-Za-z0-9+/]+={0,2}$/),
+    mimeType: z.enum(['image/jpeg', 'image/png']),
+    locale: z.string().trim().min(2).max(10).default('de'),
+  }).parse(request.body);
+  try {
+    const extracted = await recognizeBookImage(input);
+    const isbn13 = normalizeRecognizedIsbn(extracted.isbn13);
+    const exact = isbn13 ? await lookupMetadataByIsbn(isbn13) : null;
+    const candidates = exact ? [exact] : await searchMetadataCandidates({ title: extracted.title, authors: extracted.authors });
+    return { found: candidates.length > 0, confidence: extracted.confidence, extracted: { ...extracted, isbn13 }, candidates };
+  } catch (error) {
+    app.log.error({ err: error }, 'Book photo recognition failed');
+    throw new HttpError(502, 'RECOGNITION_FAILED', 'Book photo could not be recognized');
+  }
 });
 
 app.delete('/v1/account', async (request, reply) => {
