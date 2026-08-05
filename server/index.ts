@@ -9,6 +9,7 @@ import { hashPassword, newToken, tokenHash, verifyPassword } from './security';
 import { HttpError, metadataSource, readingStatus, requireUser, serializeBook } from './http';
 import { lookupMetadataByIsbn } from './book-metadata';
 import { validIsbn13 } from './isbn';
+import { seedAdminUser } from './admin-seed';
 
 const app = Fastify({ logger: true, trustProxy: true });
 app.register(cors, { origin: true, credentials: false });
@@ -190,7 +191,19 @@ app.delete('/v1/account', async (request, reply) => {
 });
 
 const port = Number(process.env.API_PORT || 3000);
-app.listen({ port, host: '0.0.0.0' }).catch((error) => {
+
+async function start() {
+  try {
+    const admin = await seedAdminUser();
+    if (admin.status === 'invalid') app.log.warn({ reason: admin.reason }, 'Admin account not seeded');
+    else if (admin.status !== 'skipped') app.log.info({ email: admin.email, status: admin.status }, 'Admin account ready');
+  } catch (error) {
+    app.log.warn({ err: error }, 'Admin account could not be seeded; API starts anyway');
+  }
+  await app.listen({ port, host: '0.0.0.0' });
+}
+
+start().catch((error) => {
   app.log.error(error);
   process.exit(1);
 });
