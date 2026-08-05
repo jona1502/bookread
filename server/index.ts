@@ -60,6 +60,11 @@ app.post('/v1/auth/sign-in', { config: { rateLimit: { max: 10, timeWindow: '1 mi
   return createSession(user);
 });
 
+app.get('/v1/auth/me', async (request) => {
+  const { user } = await requireUser(request);
+  return { user: { id: user.id, name: user.name, email: user.email, subscriptionPlan: user.subscriptionPlan.toLowerCase() } };
+});
+
 app.post('/v1/auth/sign-out', async (request, reply) => {
   const { session } = await requireUser(request); await prisma.session.delete({ where: { id: session.id } }); reply.status(204).send();
 });

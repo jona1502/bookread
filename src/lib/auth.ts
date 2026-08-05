@@ -1,12 +1,27 @@
 import { brand } from '@/constants/brand';
-import { apiFetch, type ApiSession, type ApiUser, readStoredSession, storeSession } from './api';
+import { ApiError, apiFetch, type ApiSession, type ApiUser, readStoredSession, setUnauthorizedHandler, storeSession } from './api';
 
 type Listener = (session: ApiSession | null) => void;
 const listeners = new Set<Listener>();
 const publish = (session: ApiSession | null) => listeners.forEach((listener) => listener(session));
+setUnauthorizedHandler(() => publish(null));
+
+async function getValidatedSession(): Promise<ApiSession | null> {
+  const session = await readStoredSession();
+  if (!session) return null;
+  try {
+    const { user } = await apiFetch<{ user: ApiUser }>('/v1/auth/me');
+    const refreshed = { ...session, user };
+    await storeSession(refreshed);
+    return refreshed;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return null;
+    return session;
+  }
+}
 
 export const authApi = {
-  getSession: readStoredSession,
+  getSession: getValidatedSession,
   subscribe(listener: Listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
   async signIn(email: string, password: string) { const session = await apiFetch<ApiSession>('/v1/auth/sign-in', { method: 'POST', body: JSON.stringify({ email, password }) }, false); await storeSession(session); publish(session); return session; },
   async signUp(name: string, email: string, password: string) { return apiFetch<{ requiresEmailVerification: boolean }>('/v1/auth/sign-up', { method: 'POST', body: JSON.stringify({ name, email, password }) }, false); },

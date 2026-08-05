@@ -15,6 +15,9 @@ export type SubscriptionPlan = 'free' | 'plus' | 'family';
 export type ApiUser = { id: string; name: string; email: string; subscriptionPlan: SubscriptionPlan };
 export type ApiSession = { sessionToken: string; user: ApiUser };
 
+let unauthorizedHandler: (() => void) | null = null;
+export function setUnauthorizedHandler(handler: () => void): void { unauthorizedHandler = handler; }
+
 export async function readStoredSession(): Promise<ApiSession | null> {
   let value = await getSessionValue(brand.storage.session);
   if (!value) {
@@ -43,6 +46,10 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}, authenti
   const response = await fetch(`${apiUrl}${path}`, { ...init, headers: { Accept: 'application/json', ...(init.body ? { 'Content-Type': 'application/json' } : {}), ...(session ? { Authorization: `Bearer ${session.sessionToken}` } : {}), ...init.headers } });
   if (!response.ok) {
     const error = await response.json().catch(() => ({ code: 'REQUEST_FAILED', message: response.statusText }));
+    if (authenticated && response.status === 401 && ['UNAUTHORIZED', 'SESSION_EXPIRED'].includes(error.code)) {
+      await storeSession(null);
+      unauthorizedHandler?.();
+    }
     throw new ApiError(response.status, error.code || 'REQUEST_FAILED', error.message || response.statusText);
   }
   if (response.status === 204) return undefined as T;
