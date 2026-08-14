@@ -12,14 +12,15 @@ import { colors } from '@/constants/colors';
 import { useOnline } from '@/hooks/use-online';
 import { parseBookCode } from '@/lib/isbn';
 import { findBookByIsbn } from '@/lib/books';
+import { useAuth } from '@/providers/app-provider';
 
 export default function ScanScreen() {
-  const { t } = useTranslation(); const router = useRouter(); const online = useOnline(); const insets = useSafeAreaInsets();
+  const { t } = useTranslation(); const router = useRouter(); const online = useOnline(); const { user } = useAuth(); const insets = useSafeAreaInsets();
   const [permission, requestPermission] = useCameraPermissions(); const lock = useRef(false);
   const [busy, setBusy] = useState(false); const [message, setMessage] = useState<string | null>(null);
   const reset = () => { lock.current = false; setBusy(false); setMessage(null); };
   const handleScan = async ({ type, data }: BarcodeScanningResult) => {
-    if (lock.current || !online) return; lock.current = true; setBusy(true); setMessage(null);
+    if (lock.current || (user && !online)) return; lock.current = true; setBusy(true); setMessage(null);
     const parsed = parseBookCode(type, data); if (!parsed) { setMessage(t('invalidCode')); setBusy(false); return; }
     try { const existing = await findBookByIsbn(parsed.isbn13); if (existing) router.push({ pathname: '/book/[id]', params: { id: existing.id, existing: '1' } }); else router.push({ pathname: '/book/new', params: { isbn: parsed.isbn13 } }); }
     catch { setMessage(t('genericError')); setBusy(false); }
@@ -27,7 +28,7 @@ export default function ScanScreen() {
   if (!permission) return <Screen safeTop><View className="flex-1 items-center justify-center"><ActivityIndicator color={colors.primary} /></View></Screen>;
   if (!permission.granted) return <Screen safeTop><StatusBar style="dark" /><View className="flex-1 items-center justify-center px-8"><View className="mb-6 h-24 w-24 items-center justify-center rounded-[32px] bg-sage"><Icon name="camera" size={38} color={colors.primary} /></View><Text variant="title" className="text-center">{t('cameraPermission')}</Text><Text tone="muted" className="mb-7 mt-3 text-center">{t('cameraPermissionHint')}</Text><Button className="w-full" title={permission.canAskAgain ? t('allowCamera') : t('openSettings')} onPress={() => permission.canAskAgain ? requestPermission() : Linking.openSettings()} /></View></Screen>;
   return <View className="flex-1 bg-black"><StatusBar style="light" />
-    <CameraView style={StyleSheet.absoluteFillObject} facing="back" barcodeScannerSettings={{ barcodeTypes: ['ean13', 'qr'] }} onBarcodeScanned={busy || message ? undefined : handleScan} />
+    <CameraView style={StyleSheet.absoluteFill} facing="back" barcodeScannerSettings={{ barcodeTypes: ['ean13', 'qr'] }} onBarcodeScanned={busy || message ? undefined : handleScan} />
     <View className="flex-1 bg-black/30 px-6" style={{ paddingTop: insets.top + 12, paddingBottom: Math.max(insets.bottom, 16) + 8 }}>
         <View className="flex-row items-center justify-between"><Text variant="title" tone="inverse">{t('scan')}</Text><Pressable hitSlop={10} onPress={() => router.push('/book/new')} className="h-11 w-11 items-center justify-center rounded-2xl bg-white/20"><Icon name="edit-3" size={20} color="#FFFFFF" /></Pressable></View>
         {!online && <View className="mt-4"><Notice>{t('offlineAction')}</Notice></View>}

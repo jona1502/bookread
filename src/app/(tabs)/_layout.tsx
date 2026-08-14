@@ -1,4 +1,4 @@
-import { Redirect, Tabs } from 'expo-router';
+import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/nativewindui/icon';
@@ -6,9 +6,8 @@ import { AuthLoading, useAuth } from '@/providers/app-provider';
 import { colors } from '@/constants/colors';
 
 export default function TabsLayout() {
-  const { t } = useTranslation(); const { user, loading } = useAuth(); const insets = useSafeAreaInsets();
+  const { t } = useTranslation(); const { loading } = useAuth(); const insets = useSafeAreaInsets();
   if (loading) return <AuthLoading />;
-  if (!user) return <Redirect href="/(auth)/login" />;
   return <Tabs screenOptions={{
     headerShown: false, tabBarHideOnKeyboard: true, tabBarActiveTintColor: colors.primary, tabBarInactiveTintColor: '#89938C',
     tabBarLabelStyle: { fontWeight: '700', fontSize: 11 }, tabBarItemStyle: { paddingTop: 5 },

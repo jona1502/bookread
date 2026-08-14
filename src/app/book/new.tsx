@@ -7,25 +7,25 @@ import { Notice, Screen } from '@/components/core';
 import { colors } from '@/constants/colors';
 import { useCreateBook } from '@/hooks/use-library';
 import { useOnline } from '@/hooks/use-online';
+import { useAuth } from '@/providers/app-provider';
 import { lookupBook } from '@/lib/books';
 import type { BookDraft, ReadingStatus } from '@/lib/types';
 
 export default function NewBookScreen() {
   const { isbn = '' } = useLocalSearchParams<{ isbn: string }>(); const { t, i18n } = useTranslation();
-  const router = useRouter(); const online = useOnline(); const create = useCreateBook();
+  const router = useRouter(); const online = useOnline(); const create = useCreateBook(); const { user } = useAuth();
   const lookup = useQuery({ queryKey: ['lookup', isbn, i18n.language], queryFn: () => lookupBook(isbn, i18n.language), enabled: Boolean(isbn && online), retry: 1 });
   const manual: BookDraft = { isbn13: isbn, title: '', authors: [], source: 'manual' };
   const draft = lookup.data?.book ?? manual;
   const save = async (book: BookDraft, status: ReadingStatus, notes: string) => {
-    if (!online) return Alert.alert(t('offlineAction'));
     try { const saved = await create.mutateAsync({ draft: book, status, notes }); router.replace({ pathname: '/book/[id]', params: { id: saved.id } }); }
     catch (error) { Alert.alert(error instanceof Error ? error.message : t('genericError')); }
   };
   return <Screen scroll><Stack.Screen options={{ title: t('newBook') }} />
     {lookup.isLoading ? <View style={styles.loading}><ActivityIndicator color={colors.primary} /><Text>{t('lookup')}</Text></View> : null}
     {(lookup.isError || lookup.data?.found === false) && <Notice>{t('noMetadata')}</Notice>}
-    {!online && <Notice danger>{t('offlineAction')}</Notice>}
-    {!lookup.isLoading && <BookEditor initial={draft} onSave={save} loading={create.isPending} disabled={!online} />}
+    {!online && user && <Notice danger>{t('offlineAction')}</Notice>}
+    {!lookup.isLoading && <BookEditor initial={draft} onSave={save} loading={create.isPending} disabled={Boolean(user && !online)} />}
   </Screen>;
 }
 

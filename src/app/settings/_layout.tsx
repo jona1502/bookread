@@ -1,12 +1,11 @@
-import { Redirect, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AuthLoading, useAuth } from '@/providers/app-provider';
 import { colors } from '@/constants/colors';
 
 export default function SettingsLayout() {
-  const { t } = useTranslation(); const { user, loading } = useAuth();
+  const { t } = useTranslation(); const { loading } = useAuth();
   if (loading) return <AuthLoading />;
-  if (!user) return <Redirect href="/(auth)/login" />;
   return <Stack screenOptions={{
     headerStyle: { backgroundColor: colors.background },
     headerShadowVisible: false,
@@ -14,7 +13,7 @@ export default function SettingsLayout() {
   }}>
     <Stack.Screen name="account" options={{ title: t('accountDetails') }} />
     <Stack.Screen name="security" options={{ title: t('security') }} />
-    <Stack.Screen name="subscription" options={{ title: t('subscriptionPayments') }} />
+    <Stack.Screen name="import-guest" options={{ title: t('importGuestTitle') }} />
     <Stack.Screen name="language" options={{ title: t('appLanguage') }} />
   </Stack>;
 }

@@ -16,13 +16,22 @@ const serverStorage = { getItem: async () => null, setItem: async () => undefine
 const storage = Platform.OS === 'web' && typeof window === 'undefined' ? serverStorage : AsyncStorage;
 const persister = createAsyncStoragePersister({ storage, key: brand.storage.queryCache });
 
-type AuthValue = { session: ApiSession | null; user: ApiSession['user'] | null; loading: boolean };
-const AuthContext = createContext<AuthValue>({ session: null, user: null, loading: true });
+export type AppMode = 'undecided' | 'guest' | 'account';
+type AuthValue = { session: ApiSession | null; user: ApiSession['user'] | null; mode: AppMode; loading: boolean; startGuest: () => Promise<void>; chooseAccount: () => Promise<void> };
+const AuthContext = createContext<AuthValue>({ session: null, user: null, mode: 'undecided', loading: true, startGuest: async () => undefined, chooseAccount: async () => undefined });
 
 function AuthProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<ApiSession | null>(null); const [loading, setLoading] = useState(true);
-  useEffect(() => { authApi.getSession().then((nextSession) => { setSession(nextSession); setLoading(false); }); const unsubscribe = authApi.subscribe((nextSession) => { setSession(nextSession); if (!nextSession) { queryClient.clear(); persister.removeClient(); } }); return unsubscribe; }, []);
-  const value = useMemo(() => ({ session, user: session?.user ?? null, loading }), [session, loading]);
+  const [mode, setMode] = useState<AppMode>('undecided');
+  useEffect(() => {
+    Promise.all([authApi.getSession(), AsyncStorage.getItem(brand.storage.guestMode)]).then(([nextSession, guest]) => {
+      setSession(nextSession); setMode(nextSession ? 'account' : guest === 'true' ? 'guest' : 'undecided'); setLoading(false);
+    });
+    const unsubscribe = authApi.subscribe((nextSession) => { setSession(nextSession); queryClient.clear(); persister.removeClient(); if (nextSession) setMode('account'); else setMode('undecided'); }); return unsubscribe;
+  }, []);
+  const startGuest = async () => { await AsyncStorage.setItem(brand.storage.guestMode, 'true'); setMode('guest'); queryClient.clear(); };
+  const chooseAccount = async () => { await AsyncStorage.removeItem(brand.storage.guestMode); setMode('account'); queryClient.clear(); };
+  const value = useMemo(() => ({ session, user: session?.user ?? null, mode, loading, startGuest, chooseAccount }), [session, mode, loading]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
