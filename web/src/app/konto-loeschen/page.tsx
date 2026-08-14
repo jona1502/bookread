@@ -1,0 +1,4 @@
+export const metadata = { title: 'Bookstate-Konto löschen' };
+export default function DeleteAccountPage() {
+  return <main className="mx-auto min-h-screen max-w-2xl px-6 py-20"><h1 className="font-display text-4xl font-semibold">Bookstate-Konto löschen</h1><div className="mt-8 space-y-5 text-lg leading-relaxed text-muted"><p>Öffne in Bookstate <strong>Einstellungen → Kontodetails → Konto endgültig löschen</strong>. Konto, aktive Sitzungen, gespeicherte Bücher und Notizen werden sofort dauerhaft entfernt.</p><p>Wenn du die App nicht mehr öffnen kannst, sende die Anfrage von deiner registrierten E-Mail-Adresse an <a className="font-semibold text-forest underline" href="mailto:privacy@muhrindustries.com?subject=Bookstate%20Konto%20löschen">privacy@muhrindustries.com</a>.</p><p>Eine lokale Gastbibliothek ist keinem Konto zugeordnet und kann durch Löschen der App beziehungsweise der App-Daten entfernt werden.</p></div></main>;
+}

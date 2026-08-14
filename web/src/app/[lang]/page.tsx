@@ -10,7 +10,6 @@ import {
 import { Faq } from "@/components/faq";
 import { featureVisuals } from "@/components/feature-visuals";
 import { PhoneMockup } from "@/components/phone-mockup";
-import { Pricing } from "@/components/pricing";
 import { ShelfMotif } from "@/components/shelf-motif";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import {
@@ -36,7 +35,6 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <Problems c={c} lang={lang} />
         <Steps c={c} lang={lang} />
         <Features c={c} lang={lang} />
-        <PricingSection c={c} lang={lang} />
         <FaqSection c={c} lang={lang} />
         <Trust c={c} lang={lang} />
         <FinalCta c={c} lang={lang} />
@@ -91,7 +89,7 @@ function Hero({ c, lang }: Props) {
 
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <Link
-              href={localePath(lang, "#preise")}
+              href={localePath(lang, "#funktionen")}
               className="inline-flex items-center gap-2 rounded-full bg-paper px-6 py-3.5 text-sm font-semibold text-deep transition-opacity hover:opacity-90"
             >
               {c.hero.ctaPrimary}
@@ -259,26 +257,6 @@ function Features({ c }: Props) {
   );
 }
 
-/* ------------------------------------------------------------------ Preise */
-
-function PricingSection({ c, lang }: Props) {
-  return (
-    <section id="preise" className="scroll-mt-16 border-b border-line bg-surface">
-      <div className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
-        <SectionHeading
-          eyebrow={c.pricing.eyebrow}
-          title={c.pricing.title}
-          lead={c.pricing.lead}
-          centered
-        />
-        <div className="mt-12">
-          <Pricing c={c} lang={lang} />
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /* ------------------------------------------------------------------ Fragen */
 
 function FaqSection({ c }: Props) {
@@ -339,7 +317,7 @@ function FinalCta({ c }: Props) {
           {c.finalCta.body}
         </p>
         <a
-          href={waitlistHref(`${c.pricing.waitlistSubject} — ${siteConfig.name}`)}
+          href={waitlistHref(`Bookstate — ${siteConfig.name}`)}
           className="mt-9 inline-flex items-center gap-2 rounded-full bg-paper px-7 py-4 text-sm font-semibold text-deep transition-opacity hover:opacity-90"
         >
           {c.finalCta.cta}

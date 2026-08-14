@@ -35,7 +35,7 @@ export function SiteHeader({ c, lang }: ChromeProps) {
         <div className="flex items-center gap-2.5">
           <LanguageSwitcher current={lang} label={c.nav.switchLabel} />
           <Link
-            href={localePath(lang, "#preise")}
+            href={localePath(lang, "#funktionen")}
             className="hidden rounded-full bg-forest px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 sm:block"
           >
             {c.nav.cta}

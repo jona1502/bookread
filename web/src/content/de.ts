@@ -15,7 +15,6 @@ export const de = {
   nav: {
     links: [
       { href: "#funktionen", label: "Funktionen" },
-      { href: "#preise", label: "Preise" },
       { href: "#fragen", label: "Fragen" },
     ],
     cta: "Kostenlos starten",
@@ -26,7 +25,7 @@ export const de = {
     ctaPrimary: "Kostenlos starten",
     ctaSecondary: "Funktionen ansehen",
     proof: [
-      "Kostenlos bis 50 Bücher",
+      "Kostenlos nutzbar",
       "Keine Werbung",
       "Keine Weitergabe deiner Daten",
     ],
@@ -93,13 +92,13 @@ export const de = {
       },
       {
         icon: "sparkle",
-        eyebrow: "Fotoerkennung",
-        title: "Kein Barcode? Foto genügt.",
-        body: "Alte Ausgaben, Antiquariat, beschädigte Rückseiten: Fotografiere Cover oder Buchrücken, und Bookstate schlägt passende Titel zur Auswahl vor.",
+        eyebrow: "Synchronisierung",
+        title: "Lokal starten, später synchronisieren.",
+        body: "Nutze Bookstate sofort als Gast. Wenn du später ein Konto erstellst, kannst du deine lokale Bibliothek nach einer Konfliktprüfung sicher übernehmen.",
         points: [
-          "Erkennt Titel und Autor",
-          "Auswahl statt Raten",
-          "Foto wird nicht gespeichert",
+          "Gastmodus ohne Konto",
+          "Bestätigter Datenimport",
+          "Synchron auf mehreren Geräten",
         ],
       },
       {
@@ -197,19 +196,19 @@ export const de = {
     title: "Was Leute vor der Anmeldung wissen wollen",
     items: [
       {
-        question: "Warum kostet die Fotoerkennung im freien Tarif etwas?",
+        question: "Brauche ich ein Konto?",
         answer:
-          "Weil sie uns bei jeder Anfrage selbst Geld kostet. Der Barcode-Scan läuft auf deinem Gerät und ist deshalb unbegrenzt frei. Zehn Erkennungen im Monat reichen für die Bücher, bei denen der Barcode nicht mehr lesbar ist.",
+          "Nein. Im Gastmodus bleibt deine Bibliothek auf deinem Gerät. Ein verifiziertes Konto brauchst du nur, wenn du deine Bücher sichern und auf mehreren Geräten synchronisieren möchtest.",
       },
       {
-        question: "Was passiert mit meinen Büchern, wenn ich kündige?",
+        question: "Was passiert beim Abmelden?",
         answer:
-          "Sie bleiben vollständig sichtbar und durchsuchbar. Du kannst weiterhin Lesestatus und Notizen ändern. Begrenzt ist nur das Hinzufügen neuer Bücher — wieder auf 50.",
+          "Deine Cloudbibliothek bleibt in deinem Konto. Melde dich erneut an, um sie zu öffnen; eine Gastbibliothek auf dem Gerät bleibt davon getrennt.",
       },
       {
-        question: "Kann ich meine Daten mitnehmen?",
+        question: "Kann ich meine Daten löschen?",
         answer:
-          "Ja. Plus und Familie exportieren die vollständige Bibliothek als CSV, inklusive Notizen und Lesestatus. Ein Export ist auch nach der Kündigung noch möglich.",
+          "Ja. Du kannst dein Konto und die gesamte Cloudbibliothek jederzeit dauerhaft direkt in der App löschen.",
       },
       {
         question: "Brauche ich eine Internetverbindung?",
@@ -217,9 +216,9 @@ export const de = {
           "Zum Lesen nicht. Deine zuletzt geladene Bibliothek bleibt offline verfügbar. Neue Bücher scannen und Änderungen speichern brauchen Verbindung.",
       },
       {
-        question: "Werden meine Fotos gespeichert?",
+        question: "Verfolgt Bookstate mein Verhalten?",
         answer:
-          "Nein. Ein Foto zur Bucherkennung wird einmalig ausgewertet und danach verworfen. Es landet in keiner Datenbank und wird nicht zum Trainieren verwendet.",
+          "Nein. Version 1 enthält weder Werbe- noch Analyse-SDKs und verwendet keine Werbe-ID.",
       },
       {
         question: "Gibt es die App schon?",
@@ -236,7 +235,7 @@ export const de = {
     items: [
       {
         title: "Keine Werbung, kein Weiterverkauf",
-        body: "Bookstate verdient an Abos. Deshalb müssen wir deine Bibliothek nicht zu Geld machen.",
+        body: "Bookstate enthält in Version 1 weder Werbung noch Tracking. Deine Bibliothek wird nicht verkauft oder für Werbeprofile verwendet.",
       },
       {
         title: "Kein Tracker in der App",
@@ -264,7 +263,6 @@ export const de = {
         group: "Produkt",
         items: [
           { href: "#funktionen", label: "Funktionen" },
-          { href: "#preise", label: "Preise" },
           { href: "#fragen", label: "Häufige Fragen" },
         ],
       },

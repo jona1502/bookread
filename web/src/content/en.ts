@@ -14,7 +14,6 @@ export const en: Content = {
   nav: {
     links: [
       { href: "#funktionen", label: "Features" },
-      { href: "#preise", label: "Pricing" },
       { href: "#fragen", label: "Questions" },
     ],
     cta: "Start for free",
@@ -24,7 +23,7 @@ export const en: Content = {
   hero: {
     ctaPrimary: "Start for free",
     ctaSecondary: "See the features",
-    proof: ["Free up to 50 books", "No ads", "Your data stays yours"],
+    proof: ["Free to use", "No ads", "Your data stays yours"],
   },
 
   problems: {
@@ -87,13 +86,13 @@ export const en: Content = {
       },
       {
         icon: "sparkle",
-        eyebrow: "Photo recognition",
-        title: "No barcode? A photo will do.",
-        body: "Older editions, second-hand finds, damaged backs: photograph the cover or spine and Bookstate suggests matching titles to choose from.",
+        eyebrow: "Sync",
+        title: "Start locally, sync later.",
+        body: "Use Bookstate immediately as a guest. If you create an account later, you can safely import your local library after reviewing conflicts.",
         points: [
-          "Reads title and author",
-          "You choose, it doesn't guess",
-          "The photo is never stored",
+          "Guest mode without an account",
+          "Confirmed data import",
+          "Sync across devices",
         ],
       },
       {
@@ -189,19 +188,19 @@ export const en: Content = {
     title: "What people ask before signing up",
     items: [
       {
-        question: "Why is photo recognition limited on the free plan?",
+        question: "Do I need an account?",
         answer:
-          "Because every request costs us real money. Barcode scanning runs on your device, so it is unlimited everywhere. Ten recognitions a month cover the books whose barcode is no longer readable.",
+          "No. In guest mode your library stays on your device. You only need a verified account to back up and sync books across devices.",
       },
       {
-        question: "What happens to my books if I cancel?",
+        question: "What happens when I sign out?",
         answer:
-          "They stay fully visible and searchable. You can still change reading status and notes. Only adding new books is limited again — back to 50.",
+          "Your cloud library remains in your account. Sign in again to access it; a guest library on the device stays separate.",
       },
       {
-        question: "Can I take my data with me?",
+        question: "Can I delete my data?",
         answer:
-          "Yes. Plus and Family export the full library as CSV, including notes and reading status. Exporting still works after you cancel.",
+          "Yes. You can permanently delete your account and its entire cloud library from the app at any time.",
       },
       {
         question: "Do I need an internet connection?",
@@ -209,9 +208,9 @@ export const en: Content = {
           "Not for reading. Your most recently loaded library stays available offline. Scanning new books and saving changes need a connection.",
       },
       {
-        question: "Are my photos stored?",
+        question: "Does Bookstate track me?",
         answer:
-          "No. A photo used for recognition is evaluated once and then discarded. It never reaches a database and is not used for training.",
+          "No. Version 1 contains no advertising SDK, analytics SDK or advertising identifier.",
       },
       {
         question: "Is the app out yet?",
@@ -228,7 +227,7 @@ export const en: Content = {
     items: [
       {
         title: "No ads, no reselling",
-        body: "Bookstate earns from subscriptions. That means we never have to turn your library into revenue.",
+        body: "Bookstate version 1 contains no advertising or tracking. Your library is never sold or used to build advertising profiles.",
       },
       {
         title: "No tracker in the app",
@@ -256,7 +255,6 @@ export const en: Content = {
         group: "Product",
         items: [
           { href: "#funktionen", label: "Features" },
-          { href: "#preise", label: "Pricing" },
           { href: "#fragen", label: "Questions" },
         ],
       },
