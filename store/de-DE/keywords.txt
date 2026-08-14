@@ -1,0 +1,1 @@
+Bücher,Bibliothek,ISBN,Barcode,Leseliste,Notizen,Bücherregal

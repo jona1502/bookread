@@ -1,0 +1,7 @@
+Bookstate macht dein Bücherregal durchsuchbar.
+
+Scanne ISBN-Barcodes und QR-Codes, ergänze Buchdaten und halte fest, ob ein Buch ungelesen, begonnen, gelesen oder pausiert ist. Notizen bleiben direkt beim Buch.
+
+Du kannst ohne Konto im Gastmodus starten. Deine Bibliothek bleibt dann lokal auf deinem Gerät. Mit einem verifizierten Konto kannst du deine Bücher sichern und auf mehreren Geräten synchronisieren. Vor der Übernahme einer Gastbibliothek zeigt Bookstate mögliche ISBN-Konflikte zur Bestätigung an.
+
+Bookstate enthält keine Werbung, kein Tracking und keine Analyse-SDKs. Konto und Cloudbibliothek lassen sich jederzeit direkt in der App löschen.
