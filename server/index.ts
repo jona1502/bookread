@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { setInterval } from 'node:timers';
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
@@ -10,9 +11,11 @@ import { HttpError, metadataSource, readingStatus, requireUser, serializeBook } 
 import { lookupMetadataByIsbn } from './book-metadata';
 import { validIsbn13 } from './isbn';
 import { seedAdminUser } from './admin-seed';
+import { sendAuthMail } from './mail';
 
-const app = Fastify({ logger: true, trustProxy: true });
-app.register(cors, { origin: true, credentials: false });
+const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:3001').split(',').map((value) => value.trim()).filter(Boolean);
+const app = Fastify({ logger: { redact: ['req.headers.authorization', 'req.headers.cookie'] }, trustProxy: true, bodyLimit: 256 * 1024 });
+app.register(cors, { origin: allowedOrigins, credentials: false });
 app.register(helmet);
 app.register(rateLimit, { max: 120, timeWindow: '1 minute' });
 
@@ -29,11 +32,12 @@ const bookSchema = z.object({
   source: sourceSchema.default('manual'), status: statusSchema.default('unread'), notes: z.string().max(20000).default(''),
 });
 
-async function createSession(user: { id: string; name: string; email: string; subscriptionPlan: string }) {
+async function createSession(user: { id: string; name: string; email: string }) {
   const sessionToken = newToken();
   const days = Number(process.env.SESSION_TTL_DAYS || 30);
+  if (!Number.isInteger(days) || days < 1 || days > 365) throw new Error('SESSION_TTL_DAYS must be an integer between 1 and 365');
   await prisma.session.create({ data: { userId: user.id, tokenHash: tokenHash(sessionToken), expiresAt: new Date(Date.now() + days * 86400000) } });
-  return { sessionToken, user: { id: user.id, name: user.name, email: user.email, subscriptionPlan: user.subscriptionPlan.toLowerCase() } };
+  return { sessionToken, user: { id: user.id, name: user.name, email: user.email } };
 }
 
 app.setErrorHandler((error, _request, reply) => {
@@ -50,20 +54,46 @@ app.get('/health/ready', async () => { await prisma.$queryRaw`SELECT 1`; return 
 
 app.post('/v1/auth/sign-up', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (request, reply) => {
   const input = signUpSchema.parse(request.body);
-  const user = await prisma.user.create({ data: { name: input.name, email: input.email, passwordHash: await hashPassword(input.password) } });
-  reply.status(201); return { requiresEmailVerification: !user.emailVerified };
+  const user = await prisma.user.create({ data: { name: input.name, email: input.email, passwordHash: await hashPassword(input.password), emailVerified: false } });
+  const token = newToken();
+  await prisma.emailVerification.create({ data: { userId: user.id, tokenHash: tokenHash(token), expiresAt: new Date(Date.now() + 24 * 3600000) } });
+  try { await sendAuthMail(user.email, token, 'verify'); } catch (error) { await prisma.user.delete({ where: { id: user.id } }); throw error; }
+  reply.status(201); return { requiresEmailVerification: true };
+});
+
+app.post('/v1/auth/verify-email', { config: { rateLimit: { max: 10, timeWindow: '15 minutes' } } }, async (request, reply) => {
+  const { token } = z.object({ token: z.string().min(20) }).parse(request.body);
+  const verification = await prisma.emailVerification.findUnique({ where: { tokenHash: tokenHash(token) } });
+  if (!verification || verification.usedAt || verification.expiresAt <= new Date()) throw new HttpError(400, 'INVALID_VERIFICATION_TOKEN', 'Verification token is invalid or expired');
+  await prisma.$transaction([
+    prisma.user.update({ where: { id: verification.userId }, data: { emailVerified: true } }),
+    prisma.emailVerification.update({ where: { id: verification.id }, data: { usedAt: new Date() } }),
+  ]);
+  reply.status(204).send();
+});
+
+app.post('/v1/auth/resend-verification', { config: { rateLimit: { max: 3, timeWindow: '15 minutes' } } }, async (request, reply) => {
+  const { email } = z.object({ email: emailSchema }).parse(request.body);
+  const user = await prisma.user.findUnique({ where: { email } });
+  if (user && !user.emailVerified) {
+    const token = newToken();
+    await prisma.emailVerification.create({ data: { userId: user.id, tokenHash: tokenHash(token), expiresAt: new Date(Date.now() + 24 * 3600000) } });
+    await sendAuthMail(user.email, token, 'verify');
+  }
+  reply.status(204).send();
 });
 
 app.post('/v1/auth/sign-in', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (request) => {
   const input = credentialsSchema.parse(request.body);
   const user = await prisma.user.findUnique({ where: { email: input.email } });
   if (!user || !await verifyPassword(input.password, user.passwordHash)) throw new HttpError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
+  if (!user.emailVerified) throw new HttpError(403, 'EMAIL_NOT_VERIFIED', 'Email address is not verified');
   return createSession(user);
 });
 
 app.get('/v1/auth/me', async (request) => {
   const { user } = await requireUser(request);
-  return { user: { id: user.id, name: user.name, email: user.email, subscriptionPlan: user.subscriptionPlan.toLowerCase() } };
+  return { user: { id: user.id, name: user.name, email: user.email } };
 });
 
 app.post('/v1/auth/sign-out', async (request, reply) => {
@@ -71,12 +101,12 @@ app.post('/v1/auth/sign-out', async (request, reply) => {
 });
 
 app.post('/v1/auth/request-password-reset', { config: { rateLimit: { max: 5, timeWindow: '15 minutes' } } }, async (request, reply) => {
-  const input = z.object({ email: z.string().email().transform((value) => value.trim().toLowerCase()), callbackUrl: z.string().startsWith('bookstate://') }).parse(request.body);
+  const input = z.object({ email: z.string().email().transform((value) => value.trim().toLowerCase()) }).parse(request.body);
   const user = await prisma.user.findUnique({ where: { email: input.email } });
   if (user) {
     const token = newToken();
     await prisma.passwordReset.create({ data: { userId: user.id, tokenHash: tokenHash(token), expiresAt: new Date(Date.now() + 3600000) } });
-    if (process.env.NODE_ENV !== 'production') app.log.info({ resetUrl: `${input.callbackUrl}?token=${encodeURIComponent(token)}` }, 'Development password reset link');
+    await sendAuthMail(user.email, token, 'reset');
   }
   reply.status(204).send();
 });
@@ -139,8 +169,7 @@ app.delete('/v1/books/:id', async (request, reply) => {
   if (!result.count) throw new HttpError(404, 'BOOK_NOT_FOUND', 'Book not found'); reply.status(204).send();
 });
 
-app.post('/v1/books/lookup', async (request) => {
-  await requireUser(request);
+app.post('/v1/books/lookup', { config: { rateLimit: { max: 30, timeWindow: '15 minutes' } } }, async (request) => {
   const { isbn13 } = z.object({ isbn13: z.string() }).parse(request.body);
   if (!validIsbn13(isbn13)) throw new HttpError(400, 'INVALID_ISBN', 'Invalid ISBN-13');
   const cached = await prisma.bookMetadataCache.findUnique({ where: { isbn13 } });
@@ -148,6 +177,22 @@ app.post('/v1/books/lookup', async (request) => {
   const book = await lookupMetadataByIsbn(isbn13);
   const payload = { found: Boolean(book), book: book ?? { isbn13, title: '', authors: [], source: 'manual' } };
   await prisma.bookMetadataCache.upsert({ where: { isbn13 }, update: { payload, fetchedAt: new Date() }, create: { isbn13, payload } }); return payload;
+});
+
+app.post('/v1/books/import', async (request) => {
+  const { user } = await requireUser(request);
+  const input = z.object({ books: z.array(bookSchema.extend({ resolution: z.enum(['guest', 'cloud']).default('guest') })).max(500) }).parse(request.body);
+  let imported = 0; let replaced = 0; let skipped = 0;
+  await prisma.$transaction(async (tx) => {
+    for (const book of input.books) {
+      const existing = await tx.book.findUnique({ where: { userId_isbn13: { userId: user.id, isbn13: book.isbn13 } } });
+      if (existing && book.resolution === 'cloud') { skipped++; continue; }
+      const data = { isbn10: book.isbn10, title: book.title, authors: book.authors, publisher: book.publisher, publishedDate: book.publishedDate, language: book.language, description: book.description, coverUrl: book.coverUrl, metadataSource: metadataSource[book.source], status: readingStatus[book.status], notes: book.notes };
+      if (existing) { await tx.book.update({ where: { id: existing.id }, data }); replaced++; }
+      else { await tx.book.create({ data: { ...data, userId: user.id, isbn13: book.isbn13 } }); imported++; }
+    }
+  });
+  return { imported, replaced, skipped };
 });
 
 app.patch('/v1/account/profile', async (request) => {
@@ -164,7 +209,7 @@ app.patch('/v1/account/profile', async (request) => {
     where: { id: user.id },
     data: { name: input.name, email: input.email },
   });
-  return { user: { id: updated.id, name: updated.name, email: updated.email, subscriptionPlan: updated.subscriptionPlan.toLowerCase() } };
+  return { user: { id: updated.id, name: updated.name, email: updated.email } };
 });
 
 app.patch('/v1/account/password', {
@@ -192,8 +237,16 @@ app.delete('/v1/account', async (request, reply) => {
 
 const port = Number(process.env.API_PORT || 3000);
 
+function validateProductionEnvironment() {
+  if (process.env.NODE_ENV !== 'production') return;
+  for (const key of ['DATABASE_URL', 'PUBLIC_APP_URL', 'RESEND_API_KEY', 'MAIL_FROM', 'CORS_ORIGINS']) if (!process.env[key]) throw new Error(`${key} is required in production`);
+  if (!process.env.PUBLIC_APP_URL?.startsWith('https://')) throw new Error('PUBLIC_APP_URL must use HTTPS in production');
+  if (allowedOrigins.some((origin) => !origin.startsWith('https://'))) throw new Error('All production CORS origins must use HTTPS');
+}
+
 async function start() {
   try {
+    validateProductionEnvironment();
     const admin = await seedAdminUser();
     if (admin.status === 'invalid') app.log.warn({ reason: admin.reason }, 'Admin account not seeded');
     else if (admin.status !== 'skipped') app.log.info({ email: admin.email, status: admin.status }, 'Admin account ready');
@@ -201,6 +254,17 @@ async function start() {
     app.log.warn({ err: error }, 'Admin account could not be seeded; API starts anyway');
   }
   await app.listen({ port, host: '0.0.0.0' });
+  const cleanup = setInterval(async () => {
+    try {
+      const now = new Date();
+      await prisma.$transaction([
+        prisma.session.deleteMany({ where: { expiresAt: { lt: now } } }),
+        prisma.passwordReset.deleteMany({ where: { OR: [{ expiresAt: { lt: now } }, { usedAt: { not: null } }] } }),
+        prisma.emailVerification.deleteMany({ where: { OR: [{ expiresAt: { lt: now } }, { usedAt: { not: null } }] } }),
+      ]);
+    } catch (error) { app.log.warn({ err: error }, 'Expired authentication data cleanup failed'); }
+  }, 6 * 3600000);
+  (cleanup as unknown as NodeJS.Timeout).unref();
 }
 
 start().catch((error) => {

@@ -11,8 +11,7 @@ const getSessionValue = (key: string) => Platform.OS === 'web' ? AsyncStorage.ge
 const setSessionValue = (key: string, value: string) => Platform.OS === 'web' ? AsyncStorage.setItem(key, value) : SecureStore.setItemAsync(key, value);
 const removeSessionValue = (key: string) => Platform.OS === 'web' ? AsyncStorage.removeItem(key) : SecureStore.deleteItemAsync(key);
 
-export type SubscriptionPlan = 'free' | 'plus' | 'family';
-export type ApiUser = { id: string; name: string; email: string; subscriptionPlan: SubscriptionPlan };
+export type ApiUser = { id: string; name: string; email: string };
 export type ApiSession = { sessionToken: string; user: ApiUser };
 
 let unauthorizedHandler: (() => void) | null = null;

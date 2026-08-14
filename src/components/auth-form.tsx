@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Field, Notice, Screen } from './core';
 import { Icon } from '@/components/nativewindui/icon';
 import { Text } from '@/components/nativewindui/text';
-import { isApiConfigured } from '@/lib/api';
+import { ApiError, isApiConfigured } from '@/lib/api';
 import { authApi } from '@/lib/auth';
 
 export function AuthForm({ mode }: { mode: 'login' | 'register' | 'reset' }) {
@@ -21,7 +21,11 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' | 'reset' }) {
       if (mode === 'login') await authApi.signIn(email.trim(), password);
       else if (mode === 'register') { const result = await authApi.signUp(name.trim(), email.trim(), password); if (result.requiresEmailVerification) Alert.alert(t('emailConfirmation')); router.replace('/(auth)/login'); }
       else { await authApi.requestPasswordReset(email.trim()); Alert.alert(t('resetSent')); router.back(); }
-    } catch (error) { Alert.alert(error instanceof Error ? error.message : t('genericError')); } finally { setLoading(false); }
+    } catch (error) {
+      if (mode === 'login' && error instanceof ApiError && error.code === 'EMAIL_NOT_VERIFIED') {
+        Alert.alert(t('emailNotVerified'), t('emailNotVerifiedHint'), [{ text: t('cancel'), style: 'cancel' }, { text: t('resendVerification'), onPress: () => authApi.resendVerification(email.trim()).then(() => Alert.alert(t('verificationResent'))).catch(() => Alert.alert(t('genericError'))) }]);
+      } else Alert.alert(error instanceof Error ? error.message : t('genericError'));
+    } finally { setLoading(false); }
   };
   const title = t(mode === 'login' ? 'signIn' : mode === 'register' ? 'signUp' : 'resetPassword');
   return <Screen scroll safeTop><View className="items-center pb-2 pt-3"><View className="mb-4 h-20 w-20 items-center justify-center rounded-[28px] bg-forest"><Icon name="book-open" size={34} color="#FFFFFF" /></View>
