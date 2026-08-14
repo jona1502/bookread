@@ -1,0 +1,63 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    env_file: ${BOOKSTATE_ENV_FILE:-.env.production}
+    volumes:
+      - bookstate_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    env_file: ${BOOKSTATE_ENV_FILE:-.env.production}
+    command: ["node_modules/.bin/prisma", "migrate", "deploy"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [internal]
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    restart: unless-stopped
+    env_file: ${BOOKSTATE_ENV_FILE:-.env.production}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health/ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    networks: [internal]
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_SITE_URL: https://bookstate.muhrindustries.com
+      NEXT_PUBLIC_WAITLIST_EMAIL: support@muhrindustries.com
+    networks: [internal]
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./infra/nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./infra/nginx/certs:/etc/nginx/certs:ro
+    depends_on: [api, web]
+    networks: [internal]
+
+networks:
+  internal:
+    driver: bridge
+volumes:
+  bookstate_postgres_data:
