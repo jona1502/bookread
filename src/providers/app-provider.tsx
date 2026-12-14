@@ -26,7 +26,7 @@ function AuthProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     Promise.all([authApi.getSession(), AsyncStorage.getItem(brand.storage.guestMode)]).then(([nextSession, guest]) => {
       setSession(nextSession); setMode(nextSession ? 'account' : guest === 'true' ? 'guest' : 'undecided'); setLoading(false);
-    });
+    }).catch(() => { setSession(null); setMode('undecided'); setLoading(false); });
     const unsubscribe = authApi.subscribe((nextSession) => { setSession(nextSession); queryClient.clear(); persister.removeClient(); if (nextSession) setMode('account'); else setMode('undecided'); }); return unsubscribe;
   }, []);
   const startGuest = async () => { await AsyncStorage.setItem(brand.storage.guestMode, 'true'); setMode('guest'); queryClient.clear(); };
