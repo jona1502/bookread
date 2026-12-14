@@ -16,17 +16,28 @@ export default function AccountSettingsScreen() {
   const [profileBusy, setProfileBusy] = useState(false); const [deleteBusy, setDeleteBusy] = useState(false);
   const emailChanged = email.trim().toLowerCase() !== user?.email;
 
-  const saveProfile = async () => {
-    if (!name.trim() || !email.trim()) return Alert.alert(t('required'));
-    if (!online) return Alert.alert(t('offlineAction'));
+  const submitProfile = async () => {
     setProfileBusy(true);
     try {
-      await authApi.updateProfile(name.trim(), email.trim(), currentPassword);
+      const nextEmail = email.trim();
+      const result = await authApi.updateProfile(name.trim(), nextEmail, currentPassword);
       setCurrentPassword('');
-      Alert.alert(t('profileUpdated'));
+      setEmail(result.user.email);
+      if (result.emailVerificationRequired) Alert.alert(t('emailChangeTitle'), t('emailChangeHint', { email: result.user.email }));
+      else Alert.alert(t('profileUpdated'));
     } catch (error) {
       Alert.alert(t('genericError'), errorText(error, t));
     } finally { setProfileBusy(false); }
+  };
+
+  const saveProfile = () => {
+    if (!name.trim() || !email.trim()) return Alert.alert(t('required'));
+    if (!online) return Alert.alert(t('offlineAction'));
+    if (!emailChanged) return void submitProfile();
+    Alert.alert(t('emailChangeConfirmTitle'), t('emailChangeConfirmMessage', { email: email.trim() }), [
+      { text: t('cancel'), style: 'cancel' },
+      { text: t('confirm'), onPress: () => { void submitProfile(); } },
+    ]);
   };
 
   const performDelete = () => Alert.alert(t('deleteAccount'), t('deleteAccountConfirm'), [
