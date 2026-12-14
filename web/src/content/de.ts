@@ -394,7 +394,7 @@ export const de = {
             "Konto löschen: in der App unter Einstellungen → Kontodetails → Konto endgültig löschen. Konto, Sitzungen, Bücher und Notizen werden sofort aus der Datenbank gelöscht. Alternativ per E-Mail an privacy@muhrindustries.com von deiner registrierten Adresse; siehe auch die Seite /konto-loeschen.",
             "Sitzungen: laufen standardmäßig nach 30 Tagen ab (konfigurierbar) und werden bei Abmeldung, Passwortänderung bzw. -zurücksetzung gelöscht; abgelaufene Sitzungen werden alle 6 Stunden entfernt.",
             "Token zur E-Mail-Bestätigung: 24 Stunden gültig. Token zum Zurücksetzen des Passworts: 1 Stunde gültig. Abgelaufene oder benutzte Tokens werden alle 6 Stunden gelöscht.",
-            "Nicht bestätigte Konten: [TODO: Derzeit gibt es keine automatische Löschung nicht bestätigter Konten. Frist festlegen und umsetzen oder hier die tatsächliche Handhabung nennen.]",
+            "Nicht bestätigte Konten werden nach 7 Tagen automatisch gelöscht.",
             "Buchdaten-Zwischenspeicher: 30 Tage (Treffer) bzw. 24 Stunden (Nichttreffer); ohne Personenbezug.",
             "Server-Protokolle: siehe Abschnitt 8. Absturzberichte: [TODO: Aufbewahrungsdauer bei Sentry].",
             "Sicherungen (Backups): Wir sichern die Datenbank täglich verschlüsselt. Es werden die täglichen Sicherungen der letzten 7 Tage, die wöchentlichen der letzten 4 Wochen und die monatlichen der letzten 6 Monate aufbewahrt. Gelöschte Daten bleiben deshalb noch bis zu etwa 6 Monate in diesen Sicherungen und werden nach Ablauf der Frist endgültig gelöscht.",

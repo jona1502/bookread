@@ -389,7 +389,7 @@ export const en: Content = {
             "Deleting the account: in the app under Settings → Account details → Delete account permanently. Account, sessions, books and notes are deleted from the database immediately. Alternatively by email to privacy@muhrindustries.com from your registered address; see also the page /konto-loeschen.",
             "Sessions: expire after 30 days by default (configurable) and are deleted on sign-out and on password change or reset; expired sessions are removed every 6 hours.",
             "Email verification token: valid for 24 hours. Password reset token: valid for 1 hour. Expired or used tokens are deleted every 6 hours.",
-            "Unverified accounts: [TODO: There is currently no automatic deletion of unverified accounts. Set and implement a period or describe the actual practice here.]",
+            "Unverified accounts are deleted automatically after 7 days.",
             "Book data cache: 30 days (hits) or 24 hours (misses); no personal reference.",
             "Server logs: see section 8. Crash reports: [TODO: retention period at Sentry].",
             "Backups: We back up the database daily in encrypted form. We keep the daily backups of the last 7 days, the weekly backups of the last 4 weeks and the monthly backups of the last 6 months. Deleted data therefore remains in these backups for up to about 6 months and is finally deleted when the period expires.",
