@@ -299,8 +299,8 @@ export const en: Content = {
         {
           title: "2. Overview",
           paragraphs: [
-            "Bookstate is an app for capturing books by ISBN barcode and keeping a library with reading status and notes. You can use the app without an account (guest mode) or with an account. We process only the data needed for that.",
-            "We do not use advertising, advertising IDs, analytics or tracking services, or cookies. We do not pass on your data for advertising purposes and we do not sell it.",
+            "Bookstate is an app for capturing books by ISBN barcode and keeping a library with reading status and notes. You can use the app without an account (guest mode) or with an account. With an account you can also view and manage your library in the browser on the website. We process only the data needed for that.",
+            "We do not use advertising, advertising IDs or analytics or tracking services. The website sets only one technically necessary cookie for signing in to the web account (see section 10). We do not pass on your data for advertising purposes and we do not sell it.",
           ],
         },
         {
@@ -318,12 +318,13 @@ export const en: Content = {
             "name and email address,",
             "your password only as a hash (scrypt with salt); we do not store the plain-text password,",
             "email verification status and the times the account was created and last changed,",
-            "sessions: a hash of the session token and its expiry date (the token itself is kept on your device in secure storage: iOS Keychain or Android Keystore via expo-secure-store),",
+            "sessions: a hash of the session token, its expiry date and the type of access (app or website). In the app the token is kept on your device in secure storage (iOS Keychain or Android Keystore via expo-secure-store), in the browser in a cookie (see section 10). App sessions expire after 30 days, web account sessions after 7 days,",
             "tokens for email verification and password reset, also only as a hash, with an expiry date,",
             "your library: see section 5.",
           ],
           after: [
             "Purpose: providing the account, sign-in, synchronising your library and protection against abuse. Legal basis: Art. 6(1)(b) GDPR (contract or pre-contractual steps). Without this data we cannot provide an account.",
+            "You can use your account in the app and in the browser on the website. Both use the same account data. For this, the website's server forwards your requests to our API (server to server, within the same hosting infrastructure); it also passes on your IP address so that the API can limit requests per IP address (see section 8). No additional service providers are involved.",
             "The app also keeps a cache of retrieved data on the device so that it starts faster. It is cleared on sign-in and sign-out.",
           ],
         },
@@ -332,7 +333,7 @@ export const en: Content = {
           paragraphs: [
             "In your account we store, per book, the ISBN, title, authors, publisher, publication date, language, description, cover address, source of the data, your reading status and your notes. Notes are private and never shown to other users. Legal basis: Art. 6(1)(b) GDPR.",
             "To look up a book, the app sends the ISBN to our server. The server queries the ISBN at Google Books (Google) and Open Library (Internet Archive). Only the ISBN is transmitted, together with the technically necessary details of the server (server IP address, for Google possibly an API key, for Open Library a contact identifier of the service). Your IP address and account data are not passed on to these providers. To relieve the providers we keep the results in a cache (up to 30 days for hits, 24 hours for misses); it contains no personal data.",
-            "The app loads cover images directly from the address stored in the book record (usually servers of Google or Open Library). These providers thereby learn your IP address and technical connection data. Legal basis: Art. 6(1)(b) or (f) GDPR (displaying covers as part of the app function). [TODO: Check which cover hosts actually occur and whether a cover proxy is wanted.]",
+            "The app (and your browser, in the library of the web account) loads cover images directly from the address stored in the book record (usually servers of Google or Open Library). These providers thereby learn your IP address and technical connection data. Legal basis: Art. 6(1)(b) or (f) GDPR (displaying covers as part of the app function). [TODO: Check which cover hosts actually occur and whether a cover proxy is wanted.]",
           ],
         },
         {
@@ -368,7 +369,9 @@ export const en: Content = {
         {
           title: "10. Website",
           paragraphs: [
-            "The website uses no cookies and no analytics, tracking or advertising services. It neither stores information on your device nor reads such information. Consent under section 25 TDDDG is therefore not required. Fonts are stored when the site is built and delivered from our own server; no fonts, scripts or images are loaded from third-party servers.",
+            "The website uses no analytics, tracking or advertising services. The public pages (e.g. home page, privacy policy, legal notice, support) set no cookies and store no information on your device.",
+            "When you sign in to the web account, we set exactly one cookie called bs_session. It contains the session token we use to recognise you on later requests. It is an httpOnly cookie (not readable by scripts in the browser) with SameSite=Lax, in production also with the Secure attribute (HTTPS only), and expires after 7 days at most; it is deleted when you sign out. There are no other cookies. The cookie is strictly necessary for the sign-in you request, so consent under section 25(2) no. 2 TDDDG is not required. Processing of the token is based on Art. 6(1)(b) GDPR.",
+            "Fonts are stored when the site is built and delivered from our own server; no fonts or scripts are loaded from third-party servers. The only exception are the cover images in the library of the web account, which your browser loads directly from Google Books or Open Library (see section 5); these providers learn your IP address in the process.",
             "When you visit the website, the log data from section 8 is created. If you contact us by email (e.g. via a mailto link), we process your details to handle your request (Art. 6(1)(b) or (f) GDPR) and delete them once the request is dealt with and no retention duties apply. [TODO: Set a concrete deletion period for support emails.]",
             "In the app, the links to privacy policy, legal notice and support open the browser or mail program outside the app. The terms of that program apply to processing there.",
           ],
@@ -377,8 +380,8 @@ export const en: Content = {
           title: "11. Storage period and deletion",
           bullets: [
             "Account data, books and notes: until you delete your account.",
-            "Deleting the account: in the app under Settings → Account details → Delete account permanently. Account, sessions, books and notes are deleted from the database immediately. Alternatively by email to privacy@muhrindustries.com from your registered address; see also the page /konto-loeschen.",
-            "Sessions: expire after 30 days by default (configurable) and are deleted on sign-out and on password change or reset; expired sessions are removed every 6 hours.",
+            "Deleting the account: in the app under Settings → Account details → Delete account permanently, or in the browser in the web account at /de/konto. Account, sessions, books and notes are deleted from the database immediately. Alternatively by email to privacy@muhrindustries.com from your registered address; see also the page /konto-loeschen.",
+            "Sessions: expire by default after 30 days in the app and after 7 days in the web account (both configurable), the bs_session cookie after 7 days at most; sessions are deleted on sign-out and on password change or reset; expired sessions are removed every 6 hours.",
             "Email verification token: valid for 24 hours. Password reset token: valid for 1 hour. Expired or used tokens are deleted every 6 hours.",
             "Unverified accounts are deleted automatically after 7 days.",
             "Book data cache: 30 days (hits) or 24 hours (misses); no personal reference.",
@@ -419,7 +422,7 @@ export const en: Content = {
             "rectification (Art. 16 GDPR),",
             "erasure (Art. 17 GDPR),",
             "restriction of processing (Art. 18 GDPR),",
-            "data portability (Art. 20 GDPR),",
+            "data portability (Art. 20 GDPR): you can export your account data and books as a JSON or CSV file in the web account (also available through our API),",
             "withdrawal of consent with effect for the future (Art. 7(3) GDPR), where we obtain consent.",
           ],
           after: [

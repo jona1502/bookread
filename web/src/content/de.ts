@@ -302,8 +302,8 @@ export const de = {
         {
           title: "2. Überblick",
           paragraphs: [
-            "Bookstate ist eine App, mit der du Bücher per ISBN-Barcode erfasst und eine Bibliothek mit Lesestatus und Notizen führst. Du kannst die App ohne Konto (Gastmodus) oder mit Konto nutzen. Wir verarbeiten nur die Daten, die dafür nötig sind.",
-            "Wir setzen keine Werbung, keine Werbe-IDs, keine Analyse- oder Tracking-Dienste und keine Cookies ein. Wir geben deine Daten nicht zu Werbezwecken weiter und verkaufen sie nicht.",
+            "Bookstate ist eine App, mit der du Bücher per ISBN-Barcode erfasst und eine Bibliothek mit Lesestatus und Notizen führst. Du kannst die App ohne Konto (Gastmodus) oder mit Konto nutzen. Mit einem Konto kannst du deine Bibliothek zusätzlich im Browser auf der Website ansehen und verwalten. Wir verarbeiten nur die Daten, die dafür nötig sind.",
+            "Wir setzen keine Werbung, keine Werbe-IDs und keine Analyse- oder Tracking-Dienste ein. Die Website setzt nur ein technisch notwendiges Cookie für die Anmeldung im Web-Konto (siehe Abschnitt 10). Wir geben deine Daten nicht zu Werbezwecken weiter und verkaufen sie nicht.",
           ],
         },
         {
@@ -323,12 +323,13 @@ export const de = {
             "Name und E-Mail-Adresse,",
             "dein Passwort ausschließlich als Hash (scrypt mit Salt); das Klartextpasswort speichern wir nicht,",
             "Status der E-Mail-Bestätigung sowie Zeitpunkte der Anlage und der letzten Änderung des Kontos,",
-            "Sitzungen: ein Hash des Sitzungstokens und das Ablaufdatum (das Token selbst liegt auf deinem Gerät im sicheren Speicher: iOS-Schlüsselbund bzw. Android Keystore über expo-secure-store),",
+            "Sitzungen: ein Hash des Sitzungstokens, das Ablaufdatum und die Art des Zugriffs (App oder Website). In der App liegt das Token auf deinem Gerät im sicheren Speicher (iOS-Schlüsselbund bzw. Android Keystore über expo-secure-store), im Browser in einem Cookie (siehe Abschnitt 10). App-Sitzungen laufen nach 30 Tagen ab, Sitzungen im Web-Konto nach 7 Tagen,",
             "Tokens zur E-Mail-Bestätigung und zum Zurücksetzen des Passworts, ebenfalls nur als Hash, mit Ablaufdatum,",
             "deine Bibliothek: siehe Abschnitt 5.",
           ],
           after: [
             "Zweck: Bereitstellung des Kontos, Anmeldung, Synchronisierung deiner Bibliothek und Schutz vor Missbrauch. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertrag bzw. vorvertragliche Maßnahmen). Ohne diese Angaben können wir kein Konto bereitstellen.",
+            "Du kannst dein Konto in der App und im Browser auf der Website nutzen. Beide Zugänge greifen auf dieselben Kontodaten zu. Die Website leitet deine Anfragen dazu von ihrem Server an unsere Schnittstelle weiter (Server-zu-Server, innerhalb derselben Hosting-Infrastruktur); dabei übergibt sie auch deine IP-Adresse, damit die Schnittstelle Anfragen pro IP-Adresse begrenzen kann (siehe Abschnitt 8). Es kommen keine zusätzlichen Dienstleister hinzu.",
             "Die App speichert zudem einen Zwischenspeicher deiner abgerufenen Daten auf dem Gerät, damit sie schneller startet. Er wird beim An- und Abmelden geleert.",
           ],
         },
@@ -337,7 +338,7 @@ export const de = {
           paragraphs: [
             "Im Konto speichern wir pro Buch ISBN, Titel, Autoren, Verlag, Erscheinungsdatum, Sprache, Beschreibung, Cover-Adresse, Quelle der Daten, deinen Lesestatus und deine Notizen. Notizen sind privat und werden nie anderen Nutzern gezeigt. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.",
             "Zum Nachschlagen eines Buchs sendet die App die ISBN an unseren Server. Dieser fragt die ISBN bei Google Books (Google) und bei Open Library (Internet Archive) ab. Dabei wird nur die ISBN übermittelt, nebst technisch nötigen Angaben des Servers (Server-IP-Adresse, bei Google ggf. ein API-Schlüssel, bei Open Library eine Kontaktkennung des Dienstes). Deine IP-Adresse und deine Kontodaten werden an diese Anbieter nicht weitergegeben. Die Ergebnisse speichern wir zur Entlastung der Anbieter in einem Zwischenspeicher (bis zu 30 Tage bei Treffern, 24 Stunden bei Nichttreffern); dieser enthält keine personenbezogenen Daten.",
-            "Cover-Bilder lädt die App direkt von der im Buchdatensatz hinterlegten Adresse (in der Regel Server von Google bzw. Open Library). Dabei erfahren diese Anbieter deine IP-Adresse und technische Verbindungsdaten. Rechtsgrundlage: Art. 6 Abs. 1 lit. b bzw. f DSGVO (Anzeige der Cover als Teil der App-Funktion). [TODO: Prüfen, welche Cover-Hosts tatsächlich vorkommen, und ob ein Cover-Proxy gewünscht ist.]",
+            "Cover-Bilder lädt die App bzw. dein Browser (in der Bibliothek im Web-Konto) direkt von der im Buchdatensatz hinterlegten Adresse (in der Regel Server von Google bzw. Open Library). Dabei erfahren diese Anbieter deine IP-Adresse und technische Verbindungsdaten. Rechtsgrundlage: Art. 6 Abs. 1 lit. b bzw. f DSGVO (Anzeige der Cover als Teil der App-Funktion). [TODO: Prüfen, welche Cover-Hosts tatsächlich vorkommen, und ob ein Cover-Proxy gewünscht ist.]",
           ],
         },
         {
@@ -373,7 +374,9 @@ export const de = {
         {
           title: "10. Website",
           paragraphs: [
-            "Die Website verwendet keine Cookies und keine Analyse-, Tracking- oder Werbedienste. Sie speichert keine Informationen auf deinem Endgerät und liest keine solchen aus. Daher ist keine Einwilligung nach § 25 TDDDG erforderlich. Schriften werden beim Erstellen der Seite abgelegt und von unserem eigenen Server ausgeliefert; es werden keine Schriften, Skripte oder Bilder von fremden Servern nachgeladen.",
+            "Die Website verwendet keine Analyse-, Tracking- oder Werbedienste. Die öffentlichen Seiten (z. B. Startseite, Datenschutz, Impressum, Support) setzen keine Cookies und speichern keine Informationen auf deinem Endgerät.",
+            "Wenn du dich im Web-Konto anmeldest, setzen wir genau ein Cookie namens bs_session. Es enthält das Sitzungstoken, mit dem wir dich bei weiteren Aufrufen erkennen. Das Cookie ist ein httpOnly-Cookie (für Skripte im Browser nicht lesbar), mit SameSite=Lax, in der Produktivumgebung zusätzlich mit dem Secure-Attribut (nur über HTTPS), und läuft nach höchstens 7 Tagen ab; es wird bei der Abmeldung gelöscht. Es gibt keine weiteren Cookies. Das Cookie ist für die von dir gewünschte Anmeldung unbedingt erforderlich; daher ist keine Einwilligung nach § 25 Abs. 2 Nr. 2 TDDDG erforderlich. Die Verarbeitung des Tokens beruht auf Art. 6 Abs. 1 lit. b DSGVO.",
+            "Schriften werden beim Erstellen der Seite abgelegt und von unserem eigenen Server ausgeliefert; es werden keine Schriften oder Skripte von fremden Servern nachgeladen. Einzige Ausnahme sind die Cover-Bilder in der Bibliothek des Web-Kontos, die dein Browser direkt von Google Books bzw. Open Library lädt (siehe Abschnitt 5); diese Anbieter erfahren dabei deine IP-Adresse.",
             "Beim Aufruf der Website fallen die Protokolldaten aus Abschnitt 8 an. Wenn du uns per E-Mail kontaktierst (z. B. über einen mailto-Link), verarbeiten wir deine Angaben zur Bearbeitung deiner Anfrage (Art. 6 Abs. 1 lit. b oder f DSGVO) und löschen sie, wenn die Anfrage erledigt ist und keine Aufbewahrungspflichten bestehen. [TODO: Konkrete Löschfrist für Support-E-Mails festlegen.]",
             "In der App öffnen die Links zu Datenschutz, Impressum und Support den Browser bzw. das Mailprogramm außerhalb der App. Für die dortige Verarbeitung gelten die Bestimmungen des jeweiligen Programms.",
           ],
@@ -382,8 +385,8 @@ export const de = {
           title: "11. Speicherdauer und Löschung",
           bullets: [
             "Kontodaten, Bücher und Notizen: bis zur Löschung deines Kontos.",
-            "Konto löschen: in der App unter Einstellungen → Kontodetails → Konto endgültig löschen. Konto, Sitzungen, Bücher und Notizen werden sofort aus der Datenbank gelöscht. Alternativ per E-Mail an privacy@muhrindustries.com von deiner registrierten Adresse; siehe auch die Seite /konto-loeschen.",
-            "Sitzungen: laufen standardmäßig nach 30 Tagen ab (konfigurierbar) und werden bei Abmeldung, Passwortänderung bzw. -zurücksetzung gelöscht; abgelaufene Sitzungen werden alle 6 Stunden entfernt.",
+            "Konto löschen: in der App unter Einstellungen → Kontodetails → Konto endgültig löschen oder im Browser im Web-Konto unter /de/konto. Konto, Sitzungen, Bücher und Notizen werden sofort aus der Datenbank gelöscht. Alternativ per E-Mail an privacy@muhrindustries.com von deiner registrierten Adresse; siehe auch die Seite /konto-loeschen.",
+            "Sitzungen: laufen in der App standardmäßig nach 30 Tagen ab, im Web-Konto standardmäßig nach 7 Tagen (jeweils konfigurierbar), das Cookie bs_session höchstens nach 7 Tagen; Sitzungen werden bei Abmeldung, Passwortänderung bzw. -zurücksetzung gelöscht; abgelaufene Sitzungen werden alle 6 Stunden entfernt.",
             "Token zur E-Mail-Bestätigung: 24 Stunden gültig. Token zum Zurücksetzen des Passworts: 1 Stunde gültig. Abgelaufene oder benutzte Tokens werden alle 6 Stunden gelöscht.",
             "Nicht bestätigte Konten werden nach 7 Tagen automatisch gelöscht.",
             "Buchdaten-Zwischenspeicher: 30 Tage (Treffer) bzw. 24 Stunden (Nichttreffer); ohne Personenbezug.",
@@ -426,7 +429,7 @@ export const de = {
             "Berichtigung (Art. 16 DSGVO),",
             "Löschung (Art. 17 DSGVO),",
             "Einschränkung der Verarbeitung (Art. 18 DSGVO),",
-            "Datenübertragbarkeit (Art. 20 DSGVO),",
+            "Datenübertragbarkeit (Art. 20 DSGVO): Du kannst deine Kontodaten und Bücher im Web-Konto als JSON- oder CSV-Datei exportieren (auch über unsere Schnittstelle abrufbar),",
             "Widerruf einer Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO), soweit wir eine solche einholen.",
           ],
           after: [
