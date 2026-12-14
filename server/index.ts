@@ -51,6 +51,10 @@ app.setErrorHandler((error, _request, reply) => {
   if (error instanceof HttpError) return reply.status(error.statusCode).send({ code: error.code, message: error.message });
   const databaseCode = (error as { code?: string }).code;
   if (databaseCode === 'P2002') return reply.status(409).send({ code: 'ALREADY_EXISTS', message: 'Resource already exists' });
+  // Fastify and its plugins (rate limit, body parser) attach a 4xx statusCode; keep it instead of turning it into a 500.
+  const statusCode = (error as { statusCode?: number }).statusCode;
+  if (statusCode === 429) return reply.status(429).send({ code: 'RATE_LIMITED', message: 'Too many requests' });
+  if (statusCode && statusCode >= 400 && statusCode < 500) return reply.status(statusCode).send({ code: 'BAD_REQUEST', message: 'Invalid request' });
   app.log.error(error);
   return reply.status(500).send({ code: 'INTERNAL_ERROR', message: 'Internal server error' });
 });
