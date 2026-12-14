@@ -34,6 +34,10 @@ docker compose -f docker-compose.production.yml up -d postgres api web nginx
 
 `NEXT_PUBLIC_SITE_URL` und `NEXT_PUBLIC_WAITLIST_EMAIL` werden beim Build der Website eingebacken (Build-Argumente, Standardwerte in `docker-compose.production.yml`); nach einer Änderung `web` neu bauen.
 
+`API_URL` (Server-seitig, nur zur Laufzeit gelesen) zeigt für die Website auf die API; im Compose-Setup `http://api:3000` (in `docker-compose.production.yml` gesetzt, `web` hängt von `api` ab). Lokal steht der Wert in `web/.env.example` (`http://localhost:3000`).
+
+Angemeldeter Webbereich: Das Sitzungs-Token liegt im httpOnly-Cookie `bs_session` (secure in Produktion, SameSite=Lax, Pfad `/`, 7 Tage). Neue Routen: `/{de,en}/anmelden`, `/registrieren`, `/passwort-vergessen`, geschützt `/{de,en}/bibliothek` und `/{de,en}/konto` (ohne Cookie Weiterleitung zur Anmeldung), `/api/session` (Sitzungsstatus für die Kopfzeile) sowie die Mail-Links `/auth/verify-email` und `/auth/reset-password`, die jetzt im Browser funktionieren. Die Sign-in-Anfrage sendet `client: "web"`; die API muss das akzeptieren. nginx reicht `Host` und `X-Real-IP` bereits durch, daher ist keine `serverActions.allowedOrigins`-Konfiguration nötig.
+
 Danach `/health/live`, `/health/ready`, Website, Verifikationsmail, Resetmail, Deep-Link-Fallback und Kontolöschung prüfen.
 
 ## Mobile Release
