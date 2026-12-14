@@ -30,10 +30,10 @@ export default function LibraryScreen() {
     <View className="flex-1 px-5 pt-3">
       <View className="mb-4 flex-row items-start justify-between"><View className="min-w-0 flex-1 pr-4"><Text variant="display" numberOfLines={1} adjustsFontSizeToFit>{t('library')}</Text>
         <Text variant="body" tone="muted" className="mt-1">{t('booksCount', { count: data.length })}</Text></View>
-        <Pressable onPress={() => router.push('/(tabs)/scan')} className="h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-forest active:opacity-80"><Icon name="plus" size={24} color="#FFFFFF" /></Pressable></View>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('a11yAddBook')} onPress={() => router.push('/(tabs)/scan')} className="h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-forest active:opacity-80"><Icon name="plus" size={24} color="#FFFFFF" /></Pressable></View>
       {!online && <View className="mb-3"><Notice>{t('offlineReadOnly')}</Notice></View>}
       <View className="mb-3 flex-row items-center rounded-2xl border border-line bg-paper px-4"><Icon name="search" size={19} color="#68746C" /><TextInput value={query} onChangeText={setQuery} placeholder={t('search')} placeholderTextColor="#89938C" className="h-[52px] min-w-0 flex-1 pl-3 text-base text-ink" />
-        {query ? <Pressable hitSlop={10} onPress={() => setQuery('')}><Icon name="x-circle" size={18} color="#68746C" /></Pressable> : null}</View>
+        {query ? <Pressable hitSlop={10} accessibilityRole="button" accessibilityLabel={t('a11yClearSearch')} onPress={() => setQuery('')}><Icon name="x-circle" size={18} color="#68746C" /></Pressable> : null}</View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-2 -mx-5 max-h-10" contentContainerClassName="px-5">
         <Segmented compact wrap={false} value={filter} onChange={setFilter} options={(['all', 'unread', 'reading', 'read', 'paused'] as Filter[]).map((value) => ({ value, label: t(value) }))} />
       </ScrollView>
