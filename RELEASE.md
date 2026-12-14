@@ -48,3 +48,11 @@ npx eas-cli submit --platform ios --profile production
 ```
 
 Die erste Android-Version wird manuell als AAB in den internen Track hochgeladen; danach Closed Test beziehungsweise Production Access durchführen. Storetexte liegen unter `store/de-DE`.
+
+## Sentry (Crash-Reporting)
+
+- Sentry-Projekt anlegen, EU-Region empfohlen (de.sentry.io, DSGVO).
+- EAS-Umgebungsvariablen setzen: `EXPO_PUBLIC_SENTRY_DSN`, `SENTRY_AUTH_TOKEN` (Secret), `SENTRY_ORG`, `SENTRY_PROJECT`. Das Config-Plugin liest Organisation und Projekt aus `SENTRY_ORG`/`SENTRY_PROJECT`; für die EU-Region zusätzlich `SENTRY_URL=https://de.sentry.io/`.
+- Ohne `EXPO_PUBLIC_SENTRY_DSN` ist Sentry inaktiv. Ohne `SENTRY_AUTH_TOKEN` schlägt der Source-Map-Upload fehl; lokal/CI dann `SENTRY_DISABLE_AUTO_UPLOAD=true` setzen.
+- Sentry meldet nur in Release-Builds (`enabled: !__DEV__`).
+- Die Datenschutzerklärung muss Sentry (Functional Software Inc.) als Auftragsverarbeiter nennen; AVV/DPA mit Sentry abschließen.
