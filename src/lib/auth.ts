@@ -1,3 +1,5 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { brand } from '@/constants/brand';
 import { ApiError, apiFetch, type ApiSession, type ApiUser, readStoredSession, setUnauthorizedHandler, storeSession } from './api';
 
 type Listener = (session: ApiSession | null) => void;
@@ -22,7 +24,7 @@ async function getValidatedSession(): Promise<ApiSession | null> {
 export const authApi = {
   getSession: getValidatedSession,
   subscribe(listener: Listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
-  async signIn(email: string, password: string) { const session = await apiFetch<ApiSession>('/v1/auth/sign-in', { method: 'POST', body: JSON.stringify({ email, password }) }, false); await storeSession(session); publish(session); return session; },
+  async signIn(email: string, password: string) { const session = await apiFetch<ApiSession>('/v1/auth/sign-in', { method: 'POST', body: JSON.stringify({ email, password }) }, false); await storeSession(session); await AsyncStorage.removeItem(brand.storage.guestMode); publish(session); return session; },
   async signUp(name: string, email: string, password: string) { return apiFetch<{ requiresEmailVerification: boolean }>('/v1/auth/sign-up', { method: 'POST', body: JSON.stringify({ name, email, password }) }, false); },
   requestPasswordReset(email: string) { return apiFetch<void>('/v1/auth/request-password-reset', { method: 'POST', body: JSON.stringify({ email }) }, false); },
   verifyEmail(token: string) { return apiFetch<void>('/v1/auth/verify-email', { method: 'POST', body: JSON.stringify({ token }) }, false); },
