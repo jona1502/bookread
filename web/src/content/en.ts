@@ -115,74 +115,6 @@ export const en: Content = {
     ],
   },
 
-  pricing: {
-    eyebrow: "Pricing",
-    title: "Start small, decide later",
-    lead: "The free plan is not a trial, it stays free. You only pay once your shelf grows past 50 books.",
-    periodLabel: "Billing period",
-    monthly: "Monthly",
-    yearly: "Yearly",
-    saveBadge: "−2 months",
-    popular: "Most popular",
-    perYear: "year",
-    perMonth: "month",
-    freeNote: "Free forever",
-    monthlyNote: "cancel any month",
-    yearlyNote: "that is {value} per month",
-    note: "Prices include VAT. Cancel monthly, no minimum term. After cancelling, your books stay readable — only adding new ones returns to the free limit.",
-    waitlistSubject: "Waitlist",
-    plans: [
-      {
-        id: "free",
-        name: "Free",
-        pitch: "For anyone who just wants to see what is on the shelf.",
-        monthly: 0,
-        yearly: 0,
-        cta: "Start for free",
-        featured: false,
-        features: [
-          "Up to 50 books",
-          "Unlimited barcode scanning",
-          "10 photo recognitions per month",
-          "Reading status and notes",
-          "One device",
-        ],
-      },
-      {
-        id: "plus",
-        name: "Plus",
-        pitch: "For shelves that passed 50 books a long time ago.",
-        monthly: 2.99,
-        yearly: 29,
-        cta: "Choose Plus",
-        featured: true,
-        features: [
-          "Unlimited books",
-          "Unlimited photo recognition",
-          "All devices in sync",
-          "CSV export",
-          "Reading statistics",
-        ],
-      },
-      {
-        id: "family",
-        name: "Family",
-        pitch: "One household, one shelf, several readers.",
-        monthly: 4.99,
-        yearly: 49,
-        cta: "Choose Family",
-        featured: false,
-        features: [
-          "Everything in Plus",
-          "Up to five people",
-          "Shared shelves",
-          "See who has which book",
-          "Separate reading states",
-        ],
-      },
-    ],
-  },
-
   faq: {
     eyebrow: "Questions",
     title: "What people ask before signing up",
@@ -339,32 +271,6 @@ export const en: Content = {
       { title: "Emilia Galotti", author: "G. E. Lessing", status: "unread" },
       { title: "The Sandman", author: "E. T. A. Hoffmann", status: "reading" },
     ],
-  },
-
-  beta: {
-    eyebrow: "Beta",
-    title: "Open the development build",
-    lead: "This page is unlinked and meant for testers. Scan the code with your phone camera to load the current state in Expo Go.",
-    scanHint: "Scan with your camera",
-    open: "Open in Expo Go",
-    requirementsTitle: "What you need",
-    requirements: [
-      {
-        title: "A matching Expo Go version",
-        body: "Older clients refuse the project. The required version numbers are listed below.",
-      },
-      {
-        title: "The same Wi-Fi",
-        body: "Phone and development machine must be on the same network. Guest Wi-Fi and client isolation block the connection.",
-      },
-      {
-        title: "A running dev server",
-        body: "npm run dev has to be running on the machine — the link points at the Metro server, not at a public host.",
-      },
-    ],
-    warningTitle: "A development link, not a release",
-    warningBody:
-      "This address only works inside the local network. Testing beyond it needs a development build or a store release.",
   },
 
   legal: {

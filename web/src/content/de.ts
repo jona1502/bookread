@@ -121,76 +121,6 @@ export const de = {
     ],
   },
 
-  pricing: {
-    eyebrow: "Preise",
-    title: "Klein anfangen, später entscheiden",
-    lead: "Der freie Tarif ist kein Testzeitraum, sondern dauerhaft nutzbar. Bezahlen musst du erst, wenn dein Regal größer wird als 50 Bücher.",
-    periodLabel: "Abrechnungszeitraum",
-    monthly: "Monatlich",
-    yearly: "Jährlich",
-    saveBadge: "−2 Monate",
-    popular: "Am beliebtesten",
-    perYear: "Jahr",
-    perMonth: "Monat",
-    freeNote: "Dauerhaft kostenlos",
-    monthlyNote: "monatlich kündbar",
-    /** `{value}` wird durch den Monatsbetrag ersetzt — bewusst keine Funktion,
-     *  die käme nicht durch die Grenze zur Client-Komponente. */
-    yearlyNote: "entspricht {value} pro Monat",
-    note: "Preise inklusive Mehrwertsteuer. Monatlich kündbar, keine Mindestlaufzeit. Nach einer Kündigung bleiben deine Bücher lesbar — nur das Hinzufügen ist wieder auf den freien Umfang begrenzt.",
-    waitlistSubject: "Warteliste",
-    plans: [
-      {
-        id: "free",
-        name: "Kostenlos",
-        pitch: "Für alle, die erstmal sehen wollen, was im Regal steht.",
-        monthly: 0,
-        yearly: 0,
-        cta: "Kostenlos starten",
-        featured: false,
-        features: [
-          "Bis zu 50 Bücher",
-          "Barcode-Scan ohne Limit",
-          "10 Fotoerkennungen pro Monat",
-          "Lesestatus und Notizen",
-          "Ein Gerät",
-        ],
-      },
-      {
-        id: "plus",
-        name: "Plus",
-        pitch: "Für Regale, die längst über 50 Bücher hinaus sind.",
-        monthly: 2.99,
-        yearly: 29,
-        cta: "Plus wählen",
-        featured: true,
-        features: [
-          "Unbegrenzt viele Bücher",
-          "Fotoerkennung ohne Limit",
-          "Alle Geräte synchron",
-          "Export als CSV",
-          "Lesestatistik",
-        ],
-      },
-      {
-        id: "family",
-        name: "Familie",
-        pitch: "Ein Haushalt, ein Regal, mehrere Lesende.",
-        monthly: 4.99,
-        yearly: 49,
-        cta: "Familie wählen",
-        featured: false,
-        features: [
-          "Alles aus Plus",
-          "Bis zu fünf Personen",
-          "Gemeinsame Regale",
-          "Wer hat welches Buch",
-          "Getrennte Lesestatus",
-        ],
-      },
-    ],
-  },
-
   faq: {
     eyebrow: "Fragen",
     title: "Was Leute vor der Anmeldung wissen wollen",
@@ -344,32 +274,6 @@ export const de = {
       { title: "Emilia Galotti", author: "G. E. Lessing", status: "unread" },
       { title: "Der Sandmann", author: "E. T. A. Hoffmann", status: "reading" },
     ],
-  },
-
-  beta: {
-    eyebrow: "Beta",
-    title: "Entwicklungsversion öffnen",
-    lead: "Diese Seite ist nicht verlinkt und richtet sich an Testende. Scanne den Code mit der Kamera deines Handys, um den aktuellen Stand in Expo Go zu laden.",
-    scanHint: "Mit der Kamera scannen",
-    open: "In Expo Go öffnen",
-    requirementsTitle: "Das brauchst du dafür",
-    requirements: [
-      {
-        title: "Passende Expo-Go-Version",
-        body: "Ältere Clients lehnen das Projekt ab. Die benötigten Versionsnummern stehen unten.",
-      },
-      {
-        title: "Dasselbe WLAN",
-        body: "Handy und Entwicklungsrechner müssen im selben Netz sein. Gäste-WLAN und Client-Isolation blockieren die Verbindung.",
-      },
-      {
-        title: "Laufender Dev-Server",
-        body: "Auf dem Rechner muss npm run dev laufen — der Link zeigt auf den Metro-Server, nicht auf einen öffentlichen Host.",
-      },
-    ],
-    warningTitle: "Entwicklungslink, keine Veröffentlichung",
-    warningBody:
-      "Diese Adresse funktioniert nur im lokalen Netz. Für Tests außerhalb braucht es einen Development Build oder eine Store-Version.",
   },
 
   legal: {
