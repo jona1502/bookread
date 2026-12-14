@@ -12,6 +12,7 @@ import { cacheTtlMs, lookupMetadataByIsbn } from './book-metadata';
 import { validIsbn13 } from './isbn';
 import { seedAdminUser } from './admin-seed';
 import { sendAuthMail } from './mail';
+import { booksToCsv } from './csv';
 import { unverifiedAccountWhere, unverifiedTtlDays } from './cleanup';
 
 const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:3001').split(',').map((value) => value.trim()).filter(Boolean);
@@ -35,12 +36,14 @@ const bookSchema = z.object({
   source: sourceSchema.default('manual'), status: statusSchema.default('unread'), notes: z.string().max(20000).default(''),
 });
 
-async function createSession(user: { id: string; name: string; email: string }) {
+async function createSession(user: { id: string; name: string; email: string }, client: 'web' | 'app' = 'app') {
   const sessionToken = newToken();
-  const days = Number(process.env.SESSION_TTL_DAYS || 30);
-  if (!Number.isInteger(days) || days < 1 || days > 365) throw new Error('SESSION_TTL_DAYS must be an integer between 1 and 365');
-  await prisma.session.create({ data: { userId: user.id, tokenHash: tokenHash(sessionToken), expiresAt: new Date(Date.now() + days * 86400000) } });
-  return { sessionToken, user: { id: user.id, name: user.name, email: user.email } };
+  const envName = client === 'web' ? 'WEB_SESSION_TTL_DAYS' : 'SESSION_TTL_DAYS';
+  const days = Number(process.env[envName] || (client === 'web' ? 7 : 30));
+  if (!Number.isInteger(days) || days < 1 || days > 365) throw new Error(`${envName} must be an integer between 1 and 365`);
+  const expiresAt = new Date(Date.now() + days * 86400000);
+  await prisma.session.create({ data: { userId: user.id, tokenHash: tokenHash(sessionToken), expiresAt } });
+  return { sessionToken, expiresAt: expiresAt.toISOString(), user: { id: user.id, name: user.name, email: user.email } };
 }
 
 app.setErrorHandler((error, _request, reply) => {
@@ -50,6 +53,10 @@ app.setErrorHandler((error, _request, reply) => {
   if (databaseCode === 'P2002') return reply.status(409).send({ code: 'ALREADY_EXISTS', message: 'Resource already exists' });
   app.log.error(error);
   return reply.status(500).send({ code: 'INTERNAL_ERROR', message: 'Internal server error' });
+});
+
+app.addHook('onSend', async (request, reply) => {
+  if (request.url.startsWith('/v1/')) reply.header('Cache-Control', 'no-store');
 });
 
 app.get('/health/live', async () => ({ status: 'ok' }));
@@ -88,11 +95,11 @@ app.post('/v1/auth/resend-verification', { config: { rateLimit: { max: 3, timeWi
 });
 
 app.post('/v1/auth/sign-in', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (request) => {
-  const input = credentialsSchema.parse(request.body);
+  const input = credentialsSchema.extend({ client: z.enum(['web', 'app']).default('app') }).parse(request.body);
   const user = await prisma.user.findUnique({ where: { email: input.email } });
   if (!user || !await verifyPassword(input.password, user.passwordHash)) throw new HttpError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
   if (!user.emailVerified) throw new HttpError(403, 'EMAIL_NOT_VERIFIED', 'Email address is not verified');
-  return createSession(user);
+  return createSession(user, input.client);
 });
 
 app.get('/v1/auth/me', async (request) => {
@@ -102,6 +109,10 @@ app.get('/v1/auth/me', async (request) => {
 
 app.post('/v1/auth/sign-out', async (request, reply) => {
   const { session } = await requireUser(request); await prisma.session.delete({ where: { id: session.id } }); reply.status(204).send();
+});
+
+app.post('/v1/auth/sign-out-all', async (request, reply) => {
+  const { user } = await requireUser(request); await prisma.session.deleteMany({ where: { userId: user.id } }); reply.status(204).send();
 });
 
 app.post('/v1/auth/request-password-reset', { config: { rateLimit: { max: 5, timeWindow: '15 minutes' } } }, async (request, reply) => {
@@ -202,6 +213,16 @@ app.post('/v1/books/import', async (request) => {
     }
   });
   return { imported, replaced, skipped };
+});
+
+app.get('/v1/account/export', async (request, reply) => {
+  const { user } = await requireUser(request);
+  const { format } = z.object({ format: z.enum(['json', 'csv']).default('json') }).parse(request.query);
+  const books = (await prisma.book.findMany({ where: { userId: user.id }, orderBy: { createdAt: 'desc' } })).map(serializeBook);
+  const date = new Date().toISOString().slice(0, 10);
+  reply.header('Content-Disposition', `attachment; filename="bookstate-export-${date}.${format}"`);
+  if (format === 'csv') return reply.type('text/csv; charset=utf-8').send(booksToCsv(books));
+  return { exportedAt: new Date().toISOString(), user: { name: user.name, email: user.email, createdAt: user.createdAt }, books };
 });
 
 app.patch('/v1/account/profile', async (request) => {
