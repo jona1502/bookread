@@ -473,6 +473,7 @@ export const de = {
     signIn: {
       title: "Anmelden",
       intro: "Melde dich an, um deine Bibliothek im Browser zu sehen.",
+      signedOutAll: "Du wurdest auf allen Geräten abgemeldet.",
       submit: "Anmelden",
       forgot: "Passwort vergessen?",
       noAccount: "Noch kein Konto?",

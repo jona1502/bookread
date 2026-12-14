@@ -86,7 +86,7 @@ function FormError({ message }: { message?: string }) {
   );
 }
 
-function Notice({ title, body }: { title?: string; body: string }) {
+export function Notice({ title, body }: { title?: string; body: string }) {
   return (
     <div role="status" className="rounded-xl bg-forest-soft px-4 py-3 text-sm">
       {title && <p className="font-semibold">{title}</p>}

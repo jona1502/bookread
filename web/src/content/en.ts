@@ -466,6 +466,7 @@ export const en: Content = {
     signIn: {
       title: "Sign in",
       intro: "Sign in to see your library in the browser.",
+      signedOutAll: "You have been signed out on all devices.",
       submit: "Sign in",
       forgot: "Forgot your password?",
       noAccount: "No account yet?",
