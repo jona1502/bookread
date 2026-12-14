@@ -12,6 +12,7 @@ import { cacheTtlMs, lookupMetadataByIsbn } from './book-metadata';
 import { validIsbn13 } from './isbn';
 import { seedAdminUser } from './admin-seed';
 import { sendAuthMail } from './mail';
+import { unverifiedAccountWhere, unverifiedTtlDays } from './cleanup';
 
 const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:3001').split(',').map((value) => value.trim()).filter(Boolean);
 // nginx overwrites X-Forwarded-For with the real client IP; only trust private/docker hops.
@@ -69,6 +70,7 @@ app.post('/v1/auth/verify-email', { config: { rateLimit: { max: 10, timeWindow: 
   if (!verification || verification.usedAt || verification.expiresAt <= new Date()) throw new HttpError(400, 'INVALID_VERIFICATION_TOKEN', 'Verification token is invalid or expired');
   await prisma.$transaction([
     prisma.user.update({ where: { id: verification.userId }, data: { emailVerified: true } }),
+    prisma.user.updateMany({ where: { id: verification.userId, firstVerifiedAt: null }, data: { firstVerifiedAt: new Date() } }),
     prisma.emailVerification.update({ where: { id: verification.id }, data: { usedAt: new Date() } }),
   ]);
   reply.status(204).send();
@@ -276,11 +278,13 @@ async function start() {
   const cleanup = setInterval(async () => {
     try {
       const now = new Date();
-      await prisma.$transaction([
+      const [, , , removed] = await prisma.$transaction([
         prisma.session.deleteMany({ where: { expiresAt: { lt: now } } }),
         prisma.passwordReset.deleteMany({ where: { OR: [{ expiresAt: { lt: now } }, { usedAt: { not: null } }] } }),
         prisma.emailVerification.deleteMany({ where: { OR: [{ expiresAt: { lt: now } }, { usedAt: { not: null } }] } }),
+        prisma.user.deleteMany({ where: unverifiedAccountWhere(now, unverifiedTtlDays(process.env)) }),
       ]);
+      if (removed.count > 0) app.log.info({ count: removed.count }, 'Deleted never-verified accounts');
     } catch (error) { app.log.warn({ err: error }, 'Expired authentication data cleanup failed'); }
   }, 6 * 3600000);
   (cleanup as unknown as NodeJS.Timeout).unref();
