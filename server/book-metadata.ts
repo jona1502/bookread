@@ -36,7 +36,7 @@ async function googleSearch(query: string, maxResults: number): Promise<Metadata
   url.searchParams.set('maxResults', String(maxResults));
   if (process.env.GOOGLE_BOOKS_API_KEY) url.searchParams.set('key', process.env.GOOGLE_BOOKS_API_KEY);
   const response = await fetch(url, { signal: AbortSignal.timeout(6000) });
-  if (!response.ok) return [];
+  if (!response.ok) throw new ProviderError('google_books', response.status);
   const result = await response.json() as any;
   return (result?.items ?? []).map((item: any) => googleBook(item.volumeInfo)).filter(Boolean);
 }
@@ -46,7 +46,8 @@ async function openLibraryByIsbn(isbn13: string): Promise<MetadataBook | null> {
     headers: { 'User-Agent': 'Bookstate/1.0 (privacy@muhrindustries.com)' },
     signal: AbortSignal.timeout(6000),
   });
-  const info = response.ok ? (await response.json() as any)[`ISBN:${isbn13}`] : null;
+  if (!response.ok) throw new ProviderError('open_library', response.status);
+  const info = (await response.json() as any)[`ISBN:${isbn13}`];
   if (!info?.title) return null;
   return {
     isbn13,
@@ -61,10 +62,40 @@ async function openLibraryByIsbn(isbn13: string): Promise<MetadataBook | null> {
   };
 }
 
-export async function lookupMetadataByIsbn(isbn13: string): Promise<MetadataBook | null> {
+export class ProviderError extends Error {
+  constructor(public provider: string, public status?: number) { super(`${provider} request failed${status ? ` with status ${status}` : ''}`); }
+}
+
+export type MetadataLookup =
+  | { status: 'found'; book: MetadataBook }
+  | { status: 'not_found' }
+  | { status: 'error' };
+
+type Warn = { warn: (obj: object, msg: string) => void };
+
+/** Distinguishes a genuine "not found" from provider failures so callers do not cache failures. */
+export async function lookupMetadataByIsbn(isbn13: string, logger?: Warn): Promise<MetadataLookup> {
+  let failed = false;
   try {
     const google = await googleSearch(`isbn:${isbn13}`, 1);
-    if (google[0]) return google[0];
-  } catch { /* use fallback */ }
-  try { return await openLibraryByIsbn(isbn13); } catch { return null; }
+    if (google[0]) return { status: 'found', book: google[0] };
+  } catch (error) {
+    failed = true;
+    logger?.warn({ err: error, provider: 'google_books', status: (error as ProviderError).status }, 'Google Books lookup failed; falling back to Open Library');
+  }
+  try {
+    const book = await openLibraryByIsbn(isbn13);
+    if (book) return { status: 'found', book };
+  } catch (error) {
+    failed = true;
+    logger?.warn({ err: error, provider: 'open_library', status: (error as ProviderError).status }, 'Open Library lookup failed');
+  }
+  return failed ? { status: 'error' } : { status: 'not_found' };
+}
+
+export const FOUND_TTL_MS = 30 * 86400000;
+export const NOT_FOUND_TTL_MS = 24 * 3600000;
+
+export function cacheTtlMs(payload: unknown): number {
+  return (payload as { found?: boolean } | null)?.found ? FOUND_TTL_MS : NOT_FOUND_TTL_MS;
 }

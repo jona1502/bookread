@@ -8,7 +8,21 @@
 4. Vollständige, anwaltlich geprüfte Anbieterangaben, Datenschutztexte und gegebenenfalls Nutzungsbedingungen einsetzen. Die bestehenden Legal-Seiten sind ausdrücklich noch Platzhalter und dürfen nicht veröffentlicht werden.
 5. Apple Team ID und Android SHA-256-Zertifikat beschaffen und `apple-app-site-association` sowie `.well-known/assetlinks.json` auf der Website veröffentlichen.
 6. EAS-Projekt verknüpfen (`projectId`), Apple `ascAppId` und Google Service Account konfigurieren.
-7. Externe Restic-Ablage konfigurieren, täglichen Backup-Job und monatlichen Restore-Test einrichten.
+7. In `eas.json` unter `submit.production` die iOS-Werte `ascAppId` und `appleTeamId` eintragen (aktuell leer).
+8. Review-Konto: `ADMIN_EMAIL` und `ADMIN_PASSWORD` in `.env.production` setzen, damit das verifizierte Konto angelegt wird; Zugangsdaten in App Store Connect im Feld „Anmeldeinformationen“ hinterlegen (siehe `store/review-notes.md`).
+9. Externe Restic-Ablage konfigurieren, täglichen Backup-Job und monatlichen Restore-Test einrichten.
+
+## Universal Links / App Links
+
+1. In `web/public/.well-known/apple-app-site-association` den Platzhalter `TEAMID` durch die Apple Team ID ersetzen.
+2. In `web/public/.well-known/assetlinks.json` `REPLACE_WITH_ANDROID_SHA256` durch den SHA-256-Fingerabdruck des Android-Signaturzertifikats ersetzen.
+3. Website neu bauen und deployen, dann prüfen:
+
+```text
+curl -sI https://bookstate.muhrindustries.com/.well-known/apple-app-site-association
+```
+
+Erwartet: `HTTP/2 200`, `content-type: application/json`, keine Weiterleitung (kein 301/302). Dasselbe für `assetlinks.json`.
 
 ## Deployment
 
@@ -17,6 +31,8 @@ docker compose -f docker-compose.production.yml build
 docker compose -f docker-compose.production.yml run --rm migrate
 docker compose -f docker-compose.production.yml up -d postgres api web nginx
 ```
+
+`NEXT_PUBLIC_SITE_URL` und `NEXT_PUBLIC_WAITLIST_EMAIL` werden beim Build der Website eingebacken (Build-Argumente, Standardwerte in `docker-compose.production.yml`); nach einer Änderung `web` neu bauen.
 
 Danach `/health/live`, `/health/ready`, Website, Verifikationsmail, Resetmail, Deep-Link-Fallback und Kontolöschung prüfen.
 

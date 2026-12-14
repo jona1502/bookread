@@ -8,13 +8,15 @@ import { z, ZodError } from 'zod';
 import { prisma } from './prisma';
 import { hashPassword, newToken, tokenHash, verifyPassword } from './security';
 import { HttpError, metadataSource, readingStatus, requireUser, serializeBook } from './http';
-import { lookupMetadataByIsbn } from './book-metadata';
+import { cacheTtlMs, lookupMetadataByIsbn } from './book-metadata';
 import { validIsbn13 } from './isbn';
 import { seedAdminUser } from './admin-seed';
 import { sendAuthMail } from './mail';
 
 const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:3001').split(',').map((value) => value.trim()).filter(Boolean);
-const app = Fastify({ logger: { redact: ['req.headers.authorization', 'req.headers.cookie'] }, trustProxy: true, bodyLimit: 256 * 1024 });
+// nginx overwrites X-Forwarded-For with the real client IP; only trust private/docker hops.
+const trustProxy = (process.env.TRUST_PROXY || '127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16').split(',').map((value) => value.trim()).filter(Boolean);
+const app = Fastify({ logger: { redact: ['req.headers.authorization', 'req.headers.cookie'] }, trustProxy, bodyLimit: 256 * 1024 });
 app.register(cors, { origin: allowedOrigins, credentials: false });
 app.register(helmet);
 app.register(rateLimit, { max: 120, timeWindow: '1 minute' });
@@ -28,7 +30,7 @@ const bookSchema = z.object({
   isbn13: z.string().regex(/^97[89]\d{10}$/), isbn10: z.string().nullable().optional(), title: z.string().trim().min(1).max(500),
   authors: z.array(z.string().trim().min(1)).max(30).default([]), publisher: z.string().trim().max(300).nullable().optional(),
   publishedDate: z.string().trim().max(40).nullable().optional(), language: z.string().trim().max(20).nullable().optional(),
-  description: z.string().trim().max(20000).nullable().optional(), coverUrl: z.string().url().max(2000).nullable().optional(),
+  description: z.string().trim().max(20000).nullable().optional(), coverUrl: z.string().url().max(2000).transform((value) => value.replace(/^http:\/\//i, 'https://')).refine((value) => value.startsWith('https://'), 'coverUrl must be an https URL').nullable().optional(),
   source: sourceSchema.default('manual'), status: statusSchema.default('unread'), notes: z.string().max(20000).default(''),
 });
 
@@ -131,6 +133,7 @@ app.get('/v1/books', async (request) => {
 
 app.get('/v1/books/by-isbn/:isbn13', async (request) => {
   const { user } = await requireUser(request); const { isbn13 } = z.object({ isbn13: z.string() }).parse(request.params);
+  if (!validIsbn13(isbn13)) throw new HttpError(400, 'INVALID_ISBN', 'Invalid ISBN-13');
   const book = await prisma.book.findUnique({ where: { userId_isbn13: { userId: user.id, isbn13 } } });
   return book ? serializeBook(book) : null;
 });
@@ -154,6 +157,7 @@ app.post('/v1/books', async (request, reply) => {
 
 app.patch('/v1/books/:id', async (request) => {
   const { user } = await requireUser(request); const { id } = z.object({ id: z.string().uuid() }).parse(request.params); const input = bookSchema.parse(request.body);
+  if (!validIsbn13(input.isbn13)) throw new HttpError(400, 'INVALID_ISBN', 'Invalid ISBN-13');
   const result = await prisma.book.updateMany({ where: { id, userId: user.id }, data: {
     isbn13: input.isbn13, isbn10: input.isbn10, title: input.title, authors: input.authors, publisher: input.publisher,
     publishedDate: input.publishedDate, language: input.language, description: input.description, coverUrl: input.coverUrl,
@@ -173,15 +177,18 @@ app.post('/v1/books/lookup', { config: { rateLimit: { max: 30, timeWindow: '15 m
   const { isbn13 } = z.object({ isbn13: z.string() }).parse(request.body);
   if (!validIsbn13(isbn13)) throw new HttpError(400, 'INVALID_ISBN', 'Invalid ISBN-13');
   const cached = await prisma.bookMetadataCache.findUnique({ where: { isbn13 } });
-  if (cached && Date.now() - cached.fetchedAt.getTime() < 30 * 86400000) return cached.payload;
-  const book = await lookupMetadataByIsbn(isbn13);
-  const payload = { found: Boolean(book), book: book ?? { isbn13, title: '', authors: [], source: 'manual' } };
-  await prisma.bookMetadataCache.upsert({ where: { isbn13 }, update: { payload, fetchedAt: new Date() }, create: { isbn13, payload } }); return payload;
+  if (cached && Date.now() - cached.fetchedAt.getTime() < cacheTtlMs(cached.payload)) return cached.payload;
+  const result = await lookupMetadataByIsbn(isbn13, request.log);
+  const found = result.status === 'found';
+  const payload = { found, book: found ? result.book : { isbn13, title: '', authors: [], source: 'manual' } };
+  if (result.status !== 'error') await prisma.bookMetadataCache.upsert({ where: { isbn13 }, update: { payload, fetchedAt: new Date() }, create: { isbn13, payload } });
+  return payload;
 });
 
 app.post('/v1/books/import', async (request) => {
   const { user } = await requireUser(request);
   const input = z.object({ books: z.array(bookSchema.extend({ resolution: z.enum(['guest', 'cloud']).default('guest') })).max(500) }).parse(request.body);
+  if (input.books.some((book) => !validIsbn13(book.isbn13))) throw new HttpError(400, 'INVALID_ISBN', 'Invalid ISBN-13');
   let imported = 0; let replaced = 0; let skipped = 0;
   await prisma.$transaction(async (tx) => {
     for (const book of input.books) {
@@ -205,10 +212,22 @@ app.patch('/v1/account/profile', async (request) => {
   if (input.email !== user.email && (!input.currentPassword || !await verifyPassword(input.currentPassword, user.passwordHash))) {
     throw new HttpError(401, 'INVALID_PASSWORD', 'Current password is incorrect');
   }
+  const emailChanged = input.email !== user.email;
   const updated = await prisma.user.update({
     where: { id: user.id },
-    data: { name: input.name, email: input.email },
+    data: emailChanged ? { name: input.name, email: input.email, emailVerified: false } : { name: input.name },
   });
+  if (emailChanged) {
+    // Re-verify the new address; existing sessions stay valid, next sign-in requires verification.
+    try {
+      const token = newToken();
+      await prisma.emailVerification.create({ data: { userId: user.id, tokenHash: tokenHash(token), expiresAt: new Date(Date.now() + 24 * 3600000) } });
+      await sendAuthMail(updated.email, token, 'verify');
+    } catch (error) {
+      await prisma.user.update({ where: { id: user.id }, data: { email: user.email, emailVerified: user.emailVerified } });
+      throw error;
+    }
+  }
   return { user: { id: updated.id, name: updated.name, email: updated.email } };
 });
 

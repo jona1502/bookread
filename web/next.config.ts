@@ -14,7 +14,6 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/", destination: "/de", permanent: false },
-      { source: "/beta", destination: "/de/beta", permanent: false },
       { source: "/impressum", destination: "/de/impressum", permanent: false },
       {
         source: "/datenschutz",
@@ -22,6 +21,17 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       { source: "/agb", destination: "/de/agb", permanent: false },
+    ];
+  },
+
+  // Apple lädt die AASA-Datei ohne Dateiendung; ohne Header liefert der
+  // Server sie als application/octet-stream aus.
+  async headers() {
+    return [
+      {
+        source: "/.well-known/apple-app-site-association",
+        headers: [{ key: "Content-Type", value: "application/json" }],
+      },
     ];
   },
 };

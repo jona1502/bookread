@@ -24,8 +24,8 @@ Wurzelverzeichnis startet die Website zusammen mit API und Expo.
 
 Die Seite gibt es auf Deutsch und Englisch. Jede Sprache hat eigene, statisch
 erzeugte Adressen unter `/de` und `/en`; `/` leitet auf `/de` weiter. Der
-Umschalter oben rechts bleibt dabei auf derselben Seite — aus `/de/beta` wird
-`/en/beta`.
+Umschalter oben rechts bleibt dabei auf derselben Seite — aus `/de/impressum`
+wird `/en/impressum`.
 
 Beide Fassungen liegen in `src/content/`. `de.ts` ist die Referenz: aus ihr
 wird der Typ `Content` abgeleitet, gegen den `en.ts` geprüft wird. Ein fehlender
@@ -34,20 +34,22 @@ Text auszugeben.
 
 ## Seiten
 
-- `/de`, `/en` — Startseite: Hero, Problem, Ablauf, Funktionen, Preise, Fragen,
+- `/de`, `/en` — Startseite: Hero, Problem, Ablauf, Funktionen, Fragen,
   Datenschutz, Abschluss-CTA
-- `/de/beta` — Expo-Go-Link mit QR-Code, nicht verlinkt und auf `noindex`
 - `/de/impressum`, `/de/datenschutz`, `/de/agb` — Gerüste mit Checklisten statt
   Rechtstext; **vor dem Start ausfüllen und prüfen lassen**
 
 ## Aufbau
 
-- `src/content/de.ts`, `src/content/en.ts`: sämtliche Texte, Tarife und Links
-- `src/lib/site-config.ts`: alles Sprachneutrale — Name, Adressen, Preisformat
+- `src/content/de.ts`, `src/content/en.ts`: sämtliche Texte und Links
+- `src/lib/site-config.ts`: alles Sprachneutrale — Name und Adressen
 - `src/app/[lang]/`: Layout und Seiten, alle statisch über
   `generateStaticParams`
-- `src/components/pricing.tsx`: zusammen mit dem Sprachumschalter das einzige
-  Client-JavaScript der Seite
+- `src/components/language-switcher.tsx`: das einzige Client-JavaScript der
+  Seite
+- `public/.well-known/`: `apple-app-site-association` und `assetlinks.json`
+  für Universal Links beziehungsweise App Links (Platzhalter vor dem Start
+  ersetzen, siehe `RELEASE.md`)
 - `src/components/phone-mockup.tsx`: die Bibliotheksansicht in den Maßen des
   iPhone 17 (402 × 874 Punkte), mit rollbarer Buchliste, stehender Kopfzeile
   und stehender Tableiste
@@ -68,6 +70,7 @@ ist nicht zu erkennen, dass sich die Vorschau rollen lässt.
 Alle Ziele kommen aus Umgebungsvariablen, die Vorlage steht in `.env.example`.
 Ohne `.env.local` greifen die Standardwerte aus `src/lib/site-config.ts`.
 
-Die Preise stehen in `pricing.plans` in beiden Inhaltsdateien. Es gibt bislang
-**keine Zahlungsabwicklung**: alle Tarif-Schaltflächen öffnen eine Mail an die
-Warteliste.
+`NEXT_PUBLIC_*`-Variablen werden beim Build eingebacken. Im Docker-Build kommen
+sie als Build-Argumente (`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_WAITLIST_EMAIL`),
+nicht als Laufzeit-Umgebung. Die App ist kostenlos; es gibt keine Preise und
+keine Zahlungsabwicklung.

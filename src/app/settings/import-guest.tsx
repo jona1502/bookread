@@ -19,5 +19,6 @@ export default function ImportGuestScreen() {
     {conflicts.map((book) => { const selected = guestWins.has(book.isbn13); return <Pressable key={book.id} onPress={() => setGuestWins((current) => { const next = new Set(current); if (next.has(book.isbn13)) next.delete(book.isbn13); else next.add(book.isbn13); return next; })} className="rounded-2xl border border-line bg-paper p-4"><Text variant="heading">{book.title}</Text><Text tone="muted">{selected ? t('useGuestVersion') : t('useCloudVersion')}</Text></Pressable>; })}
     {!loading && guest.length === 0 && <Notice>{t('noGuestBooks')}</Notice>}
     <Button title={t('confirmImport')} onPress={submit} loading={busy || loading} disabled={!guest.length} />
+    <Button title={t('later')} variant="secondary" onPress={() => router.replace('/(tabs)/library')} disabled={busy} />
   </Screen>;
 }

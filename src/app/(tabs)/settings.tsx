@@ -19,12 +19,12 @@ function SettingsRow({ title, description, route, icon, last = false }: { title:
   </Pressable>;
 }
 export default function SettingsScreen() {
-  const { t } = useTranslation(); const online = useOnline(); const { user, chooseAccount } = useAuth(); const router = useRouter(); const queryClient = useQueryClient();
+  const { t } = useTranslation(); const online = useOnline(); const { user } = useAuth(); const router = useRouter(); const queryClient = useQueryClient();
   const initials = (user?.name || user?.email || 'B').split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase();
   return <Screen scroll safeTop><View className="pb-1"><Text variant="display" numberOfLines={1} adjustsFontSizeToFit>{t('settings')}</Text></View>
     {!online && <Notice>{t('offlineReadOnly')}</Notice>}
     <View className="flex-row items-center rounded-[28px] bg-forest p-5"><View className="mr-4 h-16 w-16 shrink-0 items-center justify-center rounded-[22px] bg-white/15"><Text variant="title" tone="inverse">{initials}</Text></View><View className="min-w-0 flex-1"><Text variant="heading" tone="inverse" numberOfLines={1}>{user?.name || t('guest')}</Text><Text variant="body" tone="inverse" className="mt-1 opacity-70" numberOfLines={1}>{user?.email || t('guestLocalHint')}</Text></View></View>
-    {!user && <View className="gap-3"><Button title={t('signInForSync')} onPress={async () => { await chooseAccount(); router.push('/(auth)/login'); }} /><Button title={t('signUp')} variant="secondary" onPress={async () => { await chooseAccount(); router.push('/(auth)/register'); }} /></View>}
+    {!user && <View className="gap-3"><Button title={t('signInForSync')} onPress={() => router.push('/(auth)/login')} /><Button title={t('signUp')} variant="secondary" onPress={() => router.push('/(auth)/register')} /></View>}
     <View className="overflow-hidden rounded-[24px] border border-line bg-paper">{user && <SettingsRow icon="user" title={t('accountDetails')} description={t('accountDetailsHint')} route="/settings/account" />}
       {user && <SettingsRow icon="shield" title={t('security')} description={t('securityHint')} route="/settings/security" />}{user && <SettingsRow icon="book-open" title={t('importGuestTitle')} description={t('importGuestHint')} route="/settings/import-guest" />}
       <SettingsRow last icon="globe" title={t('appLanguage')} description={t('languageHint')} route="/settings/language" /></View>

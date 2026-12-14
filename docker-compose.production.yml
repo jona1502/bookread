@@ -10,6 +10,9 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
     networks: [internal]
 
   migrate:
@@ -36,14 +39,18 @@ services:
       interval: 30s
       timeout: 5s
       retries: 5
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
     networks: [internal]
 
   web:
-    build: ./web
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://bookstate.muhrindustries.com}
+        NEXT_PUBLIC_WAITLIST_EMAIL: ${NEXT_PUBLIC_WAITLIST_EMAIL:-support@muhrindustries.com}
     restart: unless-stopped
-    environment:
-      NEXT_PUBLIC_SITE_URL: https://bookstate.muhrindustries.com
-      NEXT_PUBLIC_WAITLIST_EMAIL: support@muhrindustries.com
     networks: [internal]
 
   nginx:
@@ -54,6 +61,9 @@ services:
       - ./infra/nginx/conf.d:/etc/nginx/conf.d:ro
       - ./infra/nginx/certs:/etc/nginx/certs:ro
     depends_on: [api, web]
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
     networks: [internal]
 
 networks:

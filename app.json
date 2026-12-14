@@ -6,10 +6,18 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "bookstate",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
+    "locales": {
+      "de": "./locales/de.json",
+      "en": "./locales/en.json"
+    },
     "ios": {
       "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.muhrindustries.bookstate",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleAllowMixedLocalizations": true
+      },
       "associatedDomains": [
         "applinks:bookstate.muhrindustries.com"
       ]
@@ -53,7 +61,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow Bookstate to scan book barcodes.",
+          "cameraPermission": "Bookstate verwendet die Kamera, um ISBN-Barcodes deiner Bücher zu scannen. Bilder werden nicht gespeichert.",
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
         }

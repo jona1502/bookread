@@ -1,9 +1,23 @@
-import { Stack } from 'expo-router';
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
+import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import '@/lib/i18n';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import '@/../global.css';
+import '../../global.css';
 import { AppProvider } from '@/providers/app-provider';
 import { colors } from '@/constants/colors';
+import { Button } from '@/components/core';
+import { Text } from '@/components/nativewindui/text';
+
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  const { t } = useTranslation();
+  return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 16, backgroundColor: colors.background }}>
+    <Text variant="title" className="text-center">{t('errorBoundaryTitle')}</Text>
+    <Text tone="muted" className="text-center">{t('errorBoundaryHint')}</Text>
+    <Button title={t('errorBoundaryRetry')} onPress={retry} />
+  </View>;
+}
 
 export default function RootLayout() {
   return <SafeAreaProvider><AppProvider><StatusBar style="dark" />

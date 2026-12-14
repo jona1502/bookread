@@ -1,4 +1,5 @@
 import { Alert, ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { errorText } from '@/lib/errors';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { BookEditor } from '@/components/book-editor';
@@ -15,7 +16,7 @@ export default function BookDetailScreen() {
   const save = async (draft: BookDraft, status: ReadingStatus, notes: string) => {
     if (user && !online) return Alert.alert(t('offlineAction'));
     try { await update.mutateAsync({ id, draft, status, notes }); router.back(); }
-    catch (error) { Alert.alert(error instanceof Error ? error.message : t('genericError')); }
+    catch (error) { Alert.alert(t('genericError'), errorText(error, t)); }
   };
   const confirmDelete = () => Alert.alert(t('delete'), t('deleteConfirm'), [{ text: t('cancel'), style: 'cancel' }, { text: t('delete'), style: 'destructive', onPress: async () => {
     if (user && !online) return Alert.alert(t('offlineAction'));

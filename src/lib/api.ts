@@ -4,8 +4,10 @@ import * as SecureStore from 'expo-secure-store';
 import { brand } from '@/constants/brand';
 
 const configuredUrl = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
-export const isApiConfigured = true;
-export const apiUrl = configuredUrl || 'http://localhost:3000';
+export const isApiConfigured = Boolean(configuredUrl) || __DEV__;
+export const apiUrl = configuredUrl || (__DEV__ ? 'http://localhost:3000' : '');
+if (!isApiConfigured) console.error('EXPO_PUBLIC_API_URL is not set');
+const REQUEST_TIMEOUT_MS = 10_000;
 
 const getSessionValue = (key: string) => Platform.OS === 'web' ? AsyncStorage.getItem(key) : SecureStore.getItemAsync(key);
 const setSessionValue = (key: string, value: string) => Platform.OS === 'web' ? AsyncStorage.setItem(key, value) : SecureStore.setItemAsync(key, value);
@@ -40,9 +42,21 @@ export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) { super(message); }
 }
 
+export function isNetworkError(error: unknown): boolean {
+  return (error instanceof ApiError && (error.code === 'TIMEOUT' || error.code === 'NETWORK_ERROR')) || error instanceof TypeError;
+}
+
 export async function apiFetch<T>(path: string, init: RequestInit = {}, authenticated = true): Promise<T> {
   const session = authenticated ? await readStoredSession() : null;
-  const response = await fetch(`${apiUrl}${path}`, { ...init, headers: { Accept: 'application/json', ...(init.body ? { 'Content-Type': 'application/json' } : {}), ...(session ? { Authorization: `Bearer ${session.sessionToken}` } : {}), ...init.headers } });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let response: Response;
+  try {
+    response = await fetch(`${apiUrl}${path}`, { ...init, signal: controller.signal, headers: { Accept: 'application/json', ...(init.body ? { 'Content-Type': 'application/json' } : {}), ...(session ? { Authorization: `Bearer ${session.sessionToken}` } : {}), ...init.headers } });
+  } catch (error) {
+    if (controller.signal.aborted) throw new ApiError(0, 'TIMEOUT', 'Request timed out');
+    throw new ApiError(0, 'NETWORK_ERROR', error instanceof Error ? error.message : 'Network error');
+  } finally { clearTimeout(timer); }
   if (!response.ok) {
     const error = await response.json().catch(() => ({ code: 'REQUEST_FAILED', message: response.statusText }));
     if (authenticated && response.status === 401 && ['UNAUTHORIZED', 'SESSION_EXPIRED'].includes(error.code)) {
