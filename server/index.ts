@@ -228,7 +228,7 @@ app.patch('/v1/account/profile', async (request) => {
       throw error;
     }
   }
-  return { user: { id: updated.id, name: updated.name, email: updated.email } };
+  return { user: { id: updated.id, name: updated.name, email: updated.email }, emailVerificationRequired: emailChanged };
 });
 
 app.patch('/v1/account/password', {
