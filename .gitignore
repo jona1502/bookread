@@ -48,3 +48,7 @@ example
 
 # local agent worktrees
 /.claude/
+
+# Sentry
+.sentryclirc
+sentry.properties
