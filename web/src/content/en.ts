@@ -513,11 +513,6 @@ export const en: Content = {
       browser: "Sign in in the browser",
       app: "Open in the app",
     },
-    placeholder: {
-      hello: "Hello",
-      library: { title: "My library", soon: "Your library in the browser is coming soon." },
-      account: { title: "Account", soon: "Account management is coming soon." },
-    },
     errors: {
       INVALID_CREDENTIALS: "Email address or password is incorrect.",
       EMAIL_NOT_VERIFIED: "Your email address is not confirmed yet.",

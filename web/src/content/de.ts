@@ -520,11 +520,6 @@ export const de = {
       browser: "Im Browser anmelden",
       app: "In der App öffnen",
     },
-    placeholder: {
-      hello: "Hallo",
-      library: { title: "Meine Bibliothek", soon: "Deine Bibliothek im Browser kommt gleich." },
-      account: { title: "Konto", soon: "Die Kontoverwaltung kommt gleich." },
-    },
     errors: {
       INVALID_CREDENTIALS: "E-Mail-Adresse oder Passwort stimmt nicht.",
       EMAIL_NOT_VERIFIED: "Deine E-Mail-Adresse ist noch nicht bestätigt.",
