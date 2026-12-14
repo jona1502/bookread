@@ -1,3 +1,5 @@
+import { agb } from "@/content/legal/agb";
+import { impressum } from "@/content/legal/impressum";
 /**
  * Deutsche Fassung aller Texte. Diese Datei ist die Referenz: `en.ts` muss
  * dieselbe Form haben, sonst schlägt der Typecheck fehl.
@@ -201,7 +203,7 @@ export const de = {
         items: [
           { href: "/impressum", label: "Impressum" },
           { href: "/datenschutz", label: "Datenschutz" },
-          { href: "/agb", label: "AGB" },
+          { href: "/agb", label: "Nutzungsbedingungen" },
         ],
       },
     ],
@@ -280,18 +282,7 @@ export const de = {
     noticeTitle: "Diese Seite ist noch nicht ausgefüllt",
     noticeBody:
       "Vor dem Start muss hier ein geprüfter Text stehen. Die folgende Liste ist eine Gedächtnisstütze, kein Rechtsrat und keine vollständige Aufzählung.",
-    impressum: {
-      title: "Impressum",
-      intro: "Anbieterkennzeichnung nach § 5 Digitale-Dienste-Gesetz.",
-      checklist: [
-        "Vollständiger Name und ladungsfähige Anschrift des Anbieters — ein Postfach genügt nicht.",
-        "Rechtsform sowie Vertretungsberechtigte, sofern es keine Einzelperson ist.",
-        "Kontakt: E-Mail-Adresse und ein zweiter Weg für unmittelbare Kommunikation.",
-        "Registergericht und Registernummer, falls eingetragen.",
-        "Umsatzsteuer-Identifikationsnummer nach § 27 a UStG, falls vorhanden.",
-        "Hinweis auf die EU-Plattform zur Online-Streitbeilegung und Angabe, ob an einem Verbraucherschlichtungsverfahren teilgenommen wird.",
-      ],
-    },
+    impressum: impressum.de,
     datenschutz: {
       title: "Datenschutzerklärung",
       intro:
@@ -464,20 +455,7 @@ export const de = {
         },
       ],
     },
-    agb: {
-      title: "Allgemeine Geschäftsbedingungen",
-      intro:
-        "Vertragsbedingungen für die kostenlose Nutzung und für die kostenpflichtigen Tarife.",
-      checklist: [
-        "Vertragsgegenstand und Beschreibung der Leistung je Tarif, einschließlich der Grenzen des freien Tarifs.",
-        "Zustandekommen des Vertrags und Ablauf der Bestellung.",
-        "Preise, Fälligkeit, Zahlungsmittel und Umgang mit fehlgeschlagenen Abbuchungen.",
-        "Laufzeit, Verlängerung und Kündigungsfristen — dazu die gesetzlich vorgeschriebene Kündigungsschaltfläche für Verbraucherverträge.",
-        "Widerrufsbelehrung mit Muster-Widerrufsformular sowie der Hinweis zum vorzeitigen Beginn der Leistung.",
-        "Was mit den Daten nach Kündigung oder Downgrade geschieht, und wie lange ein Export möglich bleibt.",
-        "Haftung, Verfügbarkeit, Änderungsvorbehalt, anwendbares Recht und Gerichtsstand.",
-      ],
-    },
+    agb: agb.de,
   },
 };
 

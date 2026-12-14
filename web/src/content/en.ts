@@ -1,4 +1,6 @@
 import type { Content } from "@/content/de";
+import { agb } from "@/content/legal/agb";
+import { impressum } from "@/content/legal/impressum";
 
 /** Englische Fassung. Die Form wird gegen `de.ts` geprüft. */
 export const en: Content = {
@@ -277,18 +279,7 @@ export const en: Content = {
     noticeTitle: "This page has not been written yet",
     noticeBody:
       "A reviewed text has to go here before launch. The list below is a reminder, not legal advice, and not exhaustive.",
-    impressum: {
-      title: "Imprint",
-      intro: "Provider identification under § 5 of the German Digital Services Act.",
-      checklist: [
-        "Full name and a physical address of the provider — a PO box is not enough.",
-        "Legal form and authorised representatives, unless it is a sole trader.",
-        "Contact: an email address and a second route for direct communication.",
-        "Register court and registration number, if registered.",
-        "VAT identification number under § 27 a UStG, if one exists.",
-        "Reference to the EU online dispute resolution platform and whether you take part in consumer arbitration.",
-      ],
-    },
+    impressum: impressum.en,
     datenschutz: {
       title: "Privacy policy",
       intro:
@@ -457,18 +448,6 @@ export const en: Content = {
         },
       ],
     },
-    agb: {
-      title: "Terms and Conditions",
-      intro: "Contract terms for free use and for the paid plans.",
-      checklist: [
-        "Subject matter and description of the service per plan, including the limits of the free plan.",
-        "How the contract is formed and how ordering works.",
-        "Prices, due dates, payment methods and how failed payments are handled.",
-        "Term, renewal and notice periods — plus the cancellation button required for consumer contracts.",
-        "Right of withdrawal with the model withdrawal form and the notice about starting the service early.",
-        "What happens to data after cancellation or downgrade, and how long export remains possible.",
-        "Liability, availability, right to amend, applicable law and place of jurisdiction.",
-      ],
-    },
+    agb: agb.en,
   },
 };
