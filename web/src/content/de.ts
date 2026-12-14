@@ -293,17 +293,175 @@ export const de = {
       ],
     },
     datenschutz: {
-      title: "Datenschutz",
+      title: "Datenschutzerklärung",
       intro:
-        "Informationen zur Verarbeitung personenbezogener Daten nach Art. 13 und 14 DSGVO.",
-      checklist: [
-        "Verantwortliche Stelle mit Kontaktdaten; Datenschutzbeauftragte nur, falls die Schwellen erreicht sind.",
-        "Verarbeitungszwecke und Rechtsgrundlagen für Konto, Bibliothek, Zahlungsabwicklung und Support.",
-        "Auftragsverarbeiter benennen: Hosting, Zahlungsdienstleister, der Anbieter der Bilderkennung sowie die Buchdatenbanken.",
-        "Übermittlung in Drittländer und die Grundlage dafür — die Bilderkennung verlässt den EU-Raum.",
-        "Speicherdauer je Datenkategorie und was bei einer Kontolöschung passiert.",
-        "Betroffenenrechte: Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit, Widerspruch, Beschwerderecht bei der Aufsichtsbehörde.",
-        "Aussage zu Protokolldaten der Website und dazu, dass keine Analyse- oder Werbedienste eingebunden sind.",
+        "Informationen zur Verarbeitung personenbezogener Daten nach Art. 13 und 14 DSGVO für die Bookstate-App (iOS und Android), die Website bookstate.muhrindustries.com und die Schnittstelle api.bookstate.muhrindustries.com.",
+      draft:
+        "Entwurf zur rechtlichen Prüfung. Angaben in eckigen Klammern [...] sind noch zu ergänzen.",
+      updated: "Stand: Dezember 2026",
+      sections: [
+        {
+          title: "1. Verantwortlicher",
+          paragraphs: [
+            "Verantwortlich im Sinne der DSGVO ist:",
+            "[Name/Firma laut Impressum]\n[Anschrift laut Impressum]\nE-Mail: support@muhrindustries.com\nDatenschutzanfragen: privacy@muhrindustries.com",
+            "[TODO: Datenschutzbeauftragte/r, falls benannt, mit Kontaktdaten; sonst Satz streichen.]",
+          ],
+        },
+        {
+          title: "2. Überblick",
+          paragraphs: [
+            "Bookstate ist eine App, mit der du Bücher per ISBN-Barcode erfasst und eine Bibliothek mit Lesestatus und Notizen führst. Du kannst die App ohne Konto (Gastmodus) oder mit Konto nutzen. Wir verarbeiten nur die Daten, die dafür nötig sind.",
+            "Wir setzen keine Werbung, keine Werbe-IDs, keine Analyse- oder Tracking-Dienste und keine Cookies ein. Wir geben deine Daten nicht zu Werbezwecken weiter und verkaufen sie nicht.",
+          ],
+        },
+        {
+          title: "3. Nutzung ohne Konto (Gastmodus)",
+          paragraphs: [
+            "Im Gastmodus bleibt deine Bibliothek ausschließlich auf deinem Gerät (lokale Datenbank und lokaler App-Speicher). Wir erhalten diese Daten nicht und haben keinen Zugriff darauf. Du entfernst sie, indem du die App oder ihre Daten löschst.",
+            "Auch im Gastmodus fragt die App für einen gescannten Barcode die Buchdaten über unseren Server ab (siehe Abschnitt 5). Dabei fallen technisch Verbindungsdaten an (siehe Abschnitt 8).",
+            "Erstellst du später ein Konto, kannst du deine lokale Bibliothek übernehmen. Erst dann werden diese Bücher und Notizen an unseren Server übertragen.",
+          ],
+        },
+        {
+          title: "4. Konto",
+          paragraphs: [
+            "Für ein Konto verarbeiten wir die folgenden Daten:",
+          ],
+          bullets: [
+            "Name und E-Mail-Adresse,",
+            "dein Passwort ausschließlich als Hash (scrypt mit Salt); das Klartextpasswort speichern wir nicht,",
+            "Status der E-Mail-Bestätigung sowie Zeitpunkte der Anlage und der letzten Änderung des Kontos,",
+            "Sitzungen: ein Hash des Sitzungstokens und das Ablaufdatum (das Token selbst liegt auf deinem Gerät im sicheren Speicher: iOS-Schlüsselbund bzw. Android Keystore über expo-secure-store),",
+            "Tokens zur E-Mail-Bestätigung und zum Zurücksetzen des Passworts, ebenfalls nur als Hash, mit Ablaufdatum,",
+            "deine Bibliothek: siehe Abschnitt 5.",
+          ],
+          after: [
+            "Zweck: Bereitstellung des Kontos, Anmeldung, Synchronisierung deiner Bibliothek und Schutz vor Missbrauch. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertrag bzw. vorvertragliche Maßnahmen). Ohne diese Angaben können wir kein Konto bereitstellen.",
+            "Die App speichert zudem einen Zwischenspeicher deiner abgerufenen Daten auf dem Gerät, damit sie schneller startet. Er wird beim An- und Abmelden geleert.",
+          ],
+        },
+        {
+          title: "5. Buchdaten und Metadatenabruf",
+          paragraphs: [
+            "Im Konto speichern wir pro Buch ISBN, Titel, Autoren, Verlag, Erscheinungsdatum, Sprache, Beschreibung, Cover-Adresse, Quelle der Daten, deinen Lesestatus und deine Notizen. Notizen sind privat und werden nie anderen Nutzern gezeigt. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.",
+            "Zum Nachschlagen eines Buchs sendet die App die ISBN an unseren Server. Dieser fragt die ISBN bei Google Books (Google) und bei Open Library (Internet Archive) ab. Dabei wird nur die ISBN übermittelt, nebst technisch nötigen Angaben des Servers (Server-IP-Adresse, bei Google ggf. ein API-Schlüssel, bei Open Library eine Kontaktkennung des Dienstes). Deine IP-Adresse und deine Kontodaten werden an diese Anbieter nicht weitergegeben. Die Ergebnisse speichern wir zur Entlastung der Anbieter in einem Zwischenspeicher (bis zu 30 Tage bei Treffern, 24 Stunden bei Nichttreffern); dieser enthält keine personenbezogenen Daten.",
+            "Cover-Bilder lädt die App direkt von der im Buchdatensatz hinterlegten Adresse (in der Regel Server von Google bzw. Open Library). Dabei erfahren diese Anbieter deine IP-Adresse und technische Verbindungsdaten. Rechtsgrundlage: Art. 6 Abs. 1 lit. b bzw. f DSGVO (Anzeige der Cover als Teil der App-Funktion). [TODO: Prüfen, welche Cover-Hosts tatsächlich vorkommen, und ob ein Cover-Proxy gewünscht ist.]",
+          ],
+        },
+        {
+          title: "6. Kamera",
+          paragraphs: [
+            "Die App fragt die Berechtigung für die Kamera ab, um ISBN-Barcodes zu scannen. Die Kamerabilder werden nur auf dem Gerät ausgewertet, nicht gespeichert und nicht übertragen. Übermittelt wird allein die erkannte ISBN (siehe Abschnitt 5). Du kannst die Berechtigung jederzeit in den Systemeinstellungen widerrufen; dann kannst du ISBNs von Hand eingeben.",
+          ],
+        },
+        {
+          title: "7. E-Mail-Versand (Resend)",
+          paragraphs: [
+            "Für E-Mails zur Bestätigung der Adresse und zum Zurücksetzen des Passworts nutzen wir den Dienst Resend (Resend, Inc., USA). Resend erhält dafür deine E-Mail-Adresse, den Inhalt der Nachricht (einschließlich des Links mit Einmal-Token) und technische Versanddaten. Wir versenden keine Werbe- oder Newsletter-Mails.",
+            "Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO. [TODO: Datenverarbeitungsregion von Resend (EU oder USA) bestätigen und eintragen; AVV und Standardvertragsklauseln prüfen.] Zur Drittlandübermittlung siehe Abschnitt 13.",
+          ],
+        },
+        {
+          title: "8. Hosting, Cloudflare und Server-Protokolle",
+          paragraphs: [
+            "Unsere Server (Website, Schnittstelle und Datenbank) laufen bei der Hetzner Online GmbH in Deutschland. [TODO: Standort des Rechenzentrums und Auftragsverarbeitungsvertrag (AVV) mit Hetzner bestätigen.]",
+            "Vor unseren Servern steht der Dienst Cloudflare (Cloudflare, Inc., USA) als Proxy, Content-Delivery-Netzwerk und Schutz vor Angriffen. Cloudflare beendet die TLS-Verschlüsselung und verarbeitet dabei alle Anfragen an Website und Schnittstelle, also auch IP-Adresse, übertragene Inhalte und Anfragedaten. [TODO: AVV mit Cloudflare bestätigen; Cloudflare-Einstellungen prüfen (Logs, Analytics, Aufbewahrung durch Cloudflare) und hier die tatsächliche Dauer nennen.]",
+            "Bei jedem Zugriff fallen auf unseren Servern Protokolldaten an: IP-Adresse (die ursprüngliche Adresse wird von Cloudflare weitergereicht), Datum und Uhrzeit, HTTP-Methode, aufgerufene Adresse (Pfad und Parameter), Statuscode, übertragene Datenmenge, Browser- bzw. App-Kennung sowie bei Fehlern Fehlermeldungen. Zudem begrenzt die Schnittstelle die Zahl der Anfragen pro IP-Adresse (Ratenbegrenzung); die Zähler liegen nur im Arbeitsspeicher und sind flüchtig.",
+            "Zweck: Betrieb, Sicherheit, Fehleranalyse und Abwehr von Missbrauch. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren und stabilen Betrieb). Die Protokolle werden nach Größe rotiert (je Dienst höchstens 3 Dateien à 10 MB) und danach überschrieben; eine feste Zeitdauer gibt es nicht, sie hängt vom Aufkommen ab. [TODO: Tatsächliche typische Aufbewahrungsdauer ermitteln und als Zeitraum angeben, z. B. „in der Regel wenige Tage“.]",
+            "Beim Aufruf der Bestätigungs- bzw. Passwort-Links steht ein Einmal-Token in der Adresse und kann dadurch in den Protokollen erscheinen. Es ist nur kurz gültig (siehe Abschnitt 11) und nach einmaliger Verwendung wertlos.",
+          ],
+        },
+        {
+          title: "9. Absturzberichte (Sentry)",
+          paragraphs: [
+            "Die App kann bei Abstürzen und Fehlern technische Berichte an Sentry senden (Functional Software, Inc., USA). Die Berichte enthalten Fehlermeldung, Ablaufspur (Stack Trace), Geräte- und App-Version, Betriebssystem sowie vereinzelt Leistungsdaten (Stichprobe von 10 % der Vorgänge). Vor dem Versand entfernen wir E-Mail-Adressen, Tokens, Passwörter und Autorisierungs-Header, Anfrageinhalte und Cookies. Wir übergeben Sentry keine Nutzerkennung und keine Kontodaten. Es erfolgt kein Tracking und keine Profilbildung. Sentry ist nur in veröffentlichten App-Versionen aktiv.",
+            "Zweck: Stabilität und Fehlerbehebung. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO. Wir nutzen die EU-Datenregion (de.sentry.io). [TODO: Region im Sentry-Projekt bestätigen; AVV abschließen; prüfen, ob Sentry serverseitig IP-Adressen speichert, und Aufbewahrungsdauer im Projekt eintragen.] Zur Drittlandübermittlung siehe Abschnitt 13.",
+          ],
+        },
+        {
+          title: "10. Website",
+          paragraphs: [
+            "Die Website verwendet keine Cookies und keine Analyse-, Tracking- oder Werbedienste. Sie speichert keine Informationen auf deinem Endgerät und liest keine solchen aus. Daher ist keine Einwilligung nach § 25 TDDDG erforderlich. Schriften werden beim Erstellen der Seite abgelegt und von unserem eigenen Server ausgeliefert; es werden keine Schriften, Skripte oder Bilder von fremden Servern nachgeladen.",
+            "Beim Aufruf der Website fallen die Protokolldaten aus Abschnitt 8 an. Wenn du uns per E-Mail kontaktierst (z. B. über einen mailto-Link), verarbeiten wir deine Angaben zur Bearbeitung deiner Anfrage (Art. 6 Abs. 1 lit. b oder f DSGVO) und löschen sie, wenn die Anfrage erledigt ist und keine Aufbewahrungspflichten bestehen. [TODO: Konkrete Löschfrist für Support-E-Mails festlegen.]",
+            "In der App öffnen die Links zu Datenschutz, Impressum und Support den Browser bzw. das Mailprogramm außerhalb der App. Für die dortige Verarbeitung gelten die Bestimmungen des jeweiligen Programms.",
+          ],
+        },
+        {
+          title: "11. Speicherdauer und Löschung",
+          bullets: [
+            "Kontodaten, Bücher und Notizen: bis zur Löschung deines Kontos.",
+            "Konto löschen: in der App unter Einstellungen → Kontodetails → Konto endgültig löschen. Konto, Sitzungen, Bücher und Notizen werden sofort aus der Datenbank gelöscht. Alternativ per E-Mail an privacy@muhrindustries.com von deiner registrierten Adresse; siehe auch die Seite /konto-loeschen.",
+            "Sitzungen: laufen standardmäßig nach 30 Tagen ab (konfigurierbar) und werden bei Abmeldung, Passwortänderung bzw. -zurücksetzung gelöscht; abgelaufene Sitzungen werden alle 6 Stunden entfernt.",
+            "Token zur E-Mail-Bestätigung: 24 Stunden gültig. Token zum Zurücksetzen des Passworts: 1 Stunde gültig. Abgelaufene oder benutzte Tokens werden alle 6 Stunden gelöscht.",
+            "Nicht bestätigte Konten: [TODO: Derzeit gibt es keine automatische Löschung nicht bestätigter Konten. Frist festlegen und umsetzen oder hier die tatsächliche Handhabung nennen.]",
+            "Buchdaten-Zwischenspeicher: 30 Tage (Treffer) bzw. 24 Stunden (Nichttreffer); ohne Personenbezug.",
+            "Server-Protokolle: siehe Abschnitt 8. Absturzberichte: [TODO: Aufbewahrungsdauer bei Sentry].",
+            "Sicherungen (Backups): Wir sichern die Datenbank täglich verschlüsselt. Es werden die täglichen Sicherungen der letzten 7 Tage, die wöchentlichen der letzten 4 Wochen und die monatlichen der letzten 6 Monate aufbewahrt. Gelöschte Daten bleiben deshalb noch bis zu etwa 6 Monate in diesen Sicherungen und werden nach Ablauf der Frist endgültig gelöscht.",
+            "Gesetzliche Aufbewahrungspflichten bleiben unberührt. [TODO: Prüfen, ob solche für Support-Korrespondenz bestehen.]",
+          ],
+        },
+        {
+          title: "12. Empfänger und Auftragsverarbeiter",
+          paragraphs: ["Empfänger deiner Daten sind, soweit oben beschrieben:"],
+          bullets: [
+            "Hetzner Online GmbH, Deutschland: Hosting.",
+            "Cloudflare, Inc., USA: Proxy, CDN, Schutz vor Angriffen.",
+            "Resend, Inc., USA: Versand von Bestätigungs- und Passwort-E-Mails.",
+            "Functional Software, Inc. (Sentry), USA: Absturzberichte.",
+            "Google (Google Books) und Internet Archive (Open Library): Abfrage von Buchdaten mit der ISBN sowie Auslieferung von Cover-Bildern. Sie sind keine Auftragsverarbeiter, sondern eigenständig Verantwortliche.",
+            "[TODO: Anbieter der Datensicherung (Speicherort des restic-Repositorys) nennen.]",
+            "Behörden und Gerichte, soweit wir gesetzlich dazu verpflichtet sind.",
+          ],
+          after: [
+            "[TODO: Verträge nach Art. 28 DSGVO mit Hetzner, Cloudflare, Resend und Sentry bestätigen.] Außerdem verarbeiten Apple (App Store) und Google (Play Store) Daten im Rahmen des Downloads der App in eigener Verantwortung; darauf haben wir keinen Einfluss.",
+          ],
+        },
+        {
+          title: "13. Übermittlung in Drittländer",
+          paragraphs: [
+            "Cloudflare, Resend und Sentry sind Unternehmen mit Sitz in den USA. Eine Übermittlung personenbezogener Daten dorthin kann nicht ausgeschlossen werden. Grundlage ist, soweit der Anbieter zertifiziert ist, der Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework (Art. 45 DSGVO), im Übrigen Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO).",
+            "[TODO: Je Anbieter prüfen und eintragen: DPF-Zertifizierung (Cloudflare, Resend, Functional Software) bzw. abgeschlossene Standardvertragsklauseln sowie Region der Datenverarbeitung.]",
+            "Google und Internet Archive erhalten bei Metadatenabfrage und Cover-Abruf Daten wie in Abschnitt 5 beschrieben. [TODO: Rechtsgrundlage der Übermittlung für Cover-Abrufe (Google, USA) prüfen.]",
+          ],
+        },
+        {
+          title: "14. Deine Rechte",
+          paragraphs: [
+            "Du hast gegenüber uns folgende Rechte:",
+          ],
+          bullets: [
+            "Auskunft (Art. 15 DSGVO),",
+            "Berichtigung (Art. 16 DSGVO),",
+            "Löschung (Art. 17 DSGVO),",
+            "Einschränkung der Verarbeitung (Art. 18 DSGVO),",
+            "Datenübertragbarkeit (Art. 20 DSGVO),",
+            "Widerruf einer Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO), soweit wir eine solche einholen.",
+          ],
+          after: [
+            "Widerspruchsrecht (Art. 21 DSGVO): Du kannst jederzeit aus Gründen, die sich aus deiner besonderen Situation ergeben, der Verarbeitung deiner Daten widersprechen, die wir auf Art. 6 Abs. 1 lit. f DSGVO stützen (Server-Protokolle, Absturzberichte). Wir verarbeiten die Daten dann nicht mehr, es sei denn, wir weisen zwingende schutzwürdige Gründe nach, die deine Interessen überwiegen, oder die Verarbeitung dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen.",
+            "Zur Ausübung deiner Rechte schreibe an privacy@muhrindustries.com. Zum Schutz deiner Daten können wir einen Nachweis verlangen, dass die Anfrage von dir stammt.",
+            "Beschwerderecht: Du kannst dich bei einer Datenschutzaufsichtsbehörde beschweren (Art. 77 DSGVO), insbesondere am Ort deines Aufenthalts oder unseres Sitzes. Zuständig für uns ist: [TODO: zuständige Aufsichtsbehörde je nach Sitz des Verantwortlichen eintragen, Name und Anschrift].",
+          ],
+        },
+        {
+          title: "15. Keine automatisierte Entscheidungsfindung, kein Tracking",
+          paragraphs: [
+            "Es findet keine automatisierte Entscheidungsfindung einschließlich Profiling im Sinne des Art. 22 DSGVO statt. Wir betreiben keine Werbung und kein Tracking, nutzen keine Werbe-IDs und geben keine Daten zu Werbezwecken weiter. Die Bereitstellung deiner Daten ist weder gesetzlich noch vertraglich vorgeschrieben; ohne die Angaben in Abschnitt 4 kannst du jedoch kein Konto anlegen. Den Gastmodus kannst du ohne Konto nutzen.",
+          ],
+        },
+        {
+          title: "16. Kinder",
+          paragraphs: [
+            "Bookstate richtet sich nicht gezielt an Kinder. Wenn du jünger als 16 Jahre bist, nutze ein Konto bitte nur mit Zustimmung deiner Sorgeberechtigten. Wenn wir erfahren, dass wir ohne erforderliche Zustimmung Daten eines Kindes erhalten haben, löschen wir diese. [TODO: Altersgrenze und Formulierung juristisch prüfen.]",
+          ],
+        },
+        {
+          title: "17. Änderungen",
+          paragraphs: [
+            "Wir passen diese Erklärung an, wenn sich die App, die Website oder die Rechtslage ändern. Es gilt die jeweils hier veröffentlichte Fassung. Stand: Dezember 2026.",
+          ],
+        },
       ],
     },
     agb: {
