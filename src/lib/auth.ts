@@ -37,5 +37,6 @@ export const authApi = {
   },
   changePassword(currentPassword: string, newPassword: string) { return apiFetch<void>('/v1/account/password', { method: 'PATCH', body: JSON.stringify({ currentPassword, newPassword }) }); },
   async signOut() { try { await apiFetch<void>('/v1/auth/sign-out', { method: 'POST' }); } finally { await storeSession(null); publish(null); } },
+  async signOutEverywhere() { await apiFetch<void>('/v1/auth/sign-out-all', { method: 'POST' }); await storeSession(null); publish(null); },
   async clearLocalSession() { await storeSession(null); publish(null); },
 };
