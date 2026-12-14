@@ -144,13 +144,25 @@ Vorab-Check Website: `/de/datenschutz`, `/de/impressum`, `/support`, `/konto-loe
 - **iPad nicht nötig:** `supportsTablet` ist in `app.json` nicht gesetzt, die App ist iPhone-only (Hinweis: In Expo SDK-Standard ist `supportsTablet` ohne Eintrag falsch; vor Einreichung `expo config` kurz prüfen, ob `ios.supportsTablet` nicht doch implizit aktiv wird. Falls ja, sind iPad-Screenshots (13") Pflicht).
 - Keine App-Vorschau (Video) nötig.
 
+## 7a. Lizenzvereinbarung (EULA)
+
+Empfehlung: in App Store Connect die **Standard-EULA von Apple** verwenden (unter „App-Informationen“ → „Lizenzvereinbarung“ nichts Eigenes eintragen). Eine eigene EULA ist nicht nötig. Die Nutzungsbedingungen (`web/src/content/legal/agb.ts`, Seite `/de/agb`) verweisen in Abschnitt 10 auf die Apple-Standard-EULA und nennen Apple als Drittbegünstigten. Link zu den Nutzungsbedingungen in die Beschreibung aufnehmen (z. B. „Nutzungsbedingungen: https://bookstate.muhrindustries.com/de/agb“) und/oder in der App verlinken.
+
+Offene Platzhalter in den Nutzungsbedingungen (auf der Seite gelb markiert):
+
+- TODO: `[Anbieter]` (Name/Firma, Anschrift) laut Impressum.
+- TODO: `[Mindestalter]` mit der Altersgrenze in der Datenschutzerklärung abstimmen.
+- TODO: `[Dauer]` für Beendigung inaktiver Konten (Vorschlag 24 Monate) festlegen oder Klausel streichen.
+- TODO: VSBG-Aussage (nicht bereit/verpflichtet) mit dem Impressum abgleichen.
+- TODO: Seite `/agb` in Website und App verlinken; anwaltliche Prüfung.
+
 ## 7. Offene TODOs
 
 1. Apple Team ID und `ascAppId` in `eas.json` unter `submit.production` eintragen (aktuell leer); Team ID auch in `web/public/.well-known/apple-app-site-association`.
 2. Rechtsträger laut Impressum für Copyright-Zeile und DSA-Händlerangaben festlegen.
 3. DSA-Händlerstatus in ASC ausfüllen (Name, Adresse, Telefon, E-Mail).
 4. Free Apps Agreement aktiv bestätigen.
-5. Datenschutzerklärung ist als Entwurf (DE/EN) in `web/src/content/{de,en}.ts` (`legal.datenschutz`) geschrieben, aber noch nicht anwaltlich geprüft. Offene `[TODO ...]`-Platzhalter (auf der Seite gelb markiert): Verantwortlicher/Anschrift laut Impressum, Datenschutzbeauftragte/r, Aufsichtsbehörde, Resend-Region, Hetzner-Standort, AVV mit Hetzner/Cloudflare/Resend/Sentry, DPF-/SCC-Status je Anbieter, Cloudflare-Log-Aufbewahrung, typische Aufbewahrungsdauer der Server-Logs, Sentry-Region/IP-Speicherung/Aufbewahrung, Löschfrist Support-E-Mails, Backup-Speicherort, Cover-Hosts/Rechtsgrundlage, Altersgrenze Kinder. Impressum und AGB sind weiterhin Platzhalter.
+5. Datenschutzerklärung ist als Entwurf (DE/EN) in `web/src/content/{de,en}.ts` (`legal.datenschutz`) geschrieben, aber noch nicht anwaltlich geprüft. Offene `[TODO ...]`-Platzhalter (auf der Seite gelb markiert): Verantwortlicher/Anschrift laut Impressum, Datenschutzbeauftragte/r, Aufsichtsbehörde, Resend-Region, Hetzner-Standort, AVV mit Hetzner/Cloudflare/Resend/Sentry, DPF-/SCC-Status je Anbieter, Cloudflare-Log-Aufbewahrung, typische Aufbewahrungsdauer der Server-Logs, Sentry-Region/IP-Speicherung/Aufbewahrung, Löschfrist Support-E-Mails, Backup-Speicherort, Cover-Hosts/Rechtsgrundlage, Altersgrenze Kinder. Impressum ist weiterhin Platzhalter; AGB liegen als Entwurf in `web/src/content/legal/agb.ts` (siehe 7a).
 6. Sentry: Projekt in EU-Region, DPA abschließen, `EXPO_PUBLIC_SENTRY_DSN` in EAS setzen.
 7. Log-Aufbewahrung für API/nginx festlegen (Basis für die IP-Entscheidung in Abschnitt 3). Ist: Docker json-file, 3 x 10 MB je Dienst, nginx-Access-Log mit IP/URL/User-Agent, keine feste Zeitdauer.
 8. Review-Demo-Konto: `ADMIN_EMAIL`/`ADMIN_PASSWORD` in `.env.production` setzen, Login testen, Daten in ASC eintragen.
