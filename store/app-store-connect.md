@@ -96,11 +96,13 @@ Begründungen:
 - **Kamera:** Nur für Barcodeerkennung auf dem Gerät; Bilder werden weder gespeichert noch hochgeladen → keine Foto-/Videoerhebung. Kameraberechtigungstext steht in `app.json`.
 - **Gastmodus:** Alle Daten lokal in SQLite; bei reinem Gastbetrieb wird nichts außer der ISBN-Metadatenabfrage (siehe oben) an den Server geschickt, ohne Kontobezug. Nicht erhoben.
 - **Verknüpfung insgesamt:** Alle Konto-Daten sind mit der Identität verknüpft; nur Sentry-Diagnosen nicht.
-- **Kontolöschung:** In der App (Einstellungen → Kontodetails) und unter https://bookstate.muhrindustries.com/konto-loeschen. Apple verlangt In-App-Löschung für Apps mit Kontoerstellung (erfüllt). Löschung entfernt Konto und Bücher kaskadierend (`onDelete: Cascade`).
+- **Kontolöschung:** In der App (Einstellungen → Kontodetails) und unter https://bookstate.muhrindustries.com/konto-loeschen. Apple verlangt In-App-Löschung für Apps mit Kontoerstellung (erfüllt). Löschung ist zusätzlich im Browser möglich (`/de/konto`); das ersetzt die In-App-Löschung nicht. Löschung entfernt Konto und Bücher kaskadierend (`onDelete: Cascade`).
 
 Datenschutz-URL (App-Informationen und Datenschutz-Bildschirm): https://bookstate.muhrindustries.com/de/datenschutz. Optional „Datenschutzoptionen“-URL: nicht nötig.
 
 Vorlage der Zusammenfassung, wie sie in der Store-Anzeige erscheint: „Mit dir verknüpfte Daten: Kontaktinformationen, Nutzerinhalte, Kennungen. Nicht mit dir verknüpfte Daten: Diagnose.“ Details: `store/privacy-declarations.md`.
+
+Hinweis Website: Das Konto lässt sich auch auf der Website (Bibliothek, Export, Löschung) verwalten. Die Privacy-Labels gelten nur für die App; die Website-Cookie-Angaben stehen in der Datenschutzerklärung (Abschnitt 10). Ob die Produktbeschreibung das Web-Konto erwähnt, entscheidet der Nutzer (optional). Prüfen: Aussagen wie „nur in der App“ in Beschreibung/Screenshots anpassen, falls vorhanden (aktuell keine gefunden).
 
 ## 4. App-Review-Informationen
 

@@ -38,3 +38,14 @@ Tracking: **Nein** (kein IDFA, keine Werbe-SDKs, keine Weitergabe an Datenhändl
 - Im Gastmodus verlassen Bibliotheksdaten und Notizen das Gerät nicht. Es wird nur die ISBN für die Metadatensuche an die Bookstate-API übertragen (ohne Kontobezug); der Server fragt damit Google Books und Open Library ab. Cover-Bilder lädt die App direkt von den Bildservern dieser Anbieter; dabei sehen diese die IP-Adresse des Geräts (kein Kontobezug, kein Tracking, keine Erhebung durch Bookstate).
 - Sentry: Apple-Kategorie Diagnose (Absturzdaten, Leistungsdaten), nicht mit dem Nutzer verknüpft, nicht für Tracking, Zweck App-Funktionalität.
 - Offen: Datenschutzerklärung muss Sentry (AVV/DPA), Resend, Hosting, Google Books/Open Library, Server-Logs inkl. IP mit Speicherdauer nennen.
+
+## Website / Web-Konto
+
+- Die Website bietet Anmeldung, Registrierung, Passwort-Reset (inkl. Mail-Links im Browser) und einen Bibliotheks-/Kontobereich (`web/src/app/[lang]/(account)/**`, `web/src/lib/server/session.ts`).
+- Cookie: genau eines, `bs_session` (httpOnly, SameSite=Lax, Secure in Produktion, max. 7 Tage), enthält das Sitzungstoken. Unbedingt erforderlich: § 25 Abs. 2 Nr. 2 TDDDG (keine Einwilligung), Art. 6 Abs. 1 lit. b DSGVO. Öffentliche Seiten setzen keine Cookies. Kein Tracking, keine Analytics.
+- Sitzungen: Web `WEB_SESSION_TTL_DAYS` (Standard 7), App 30 Tage (`server/index.ts`).
+- Der Next.js-Server leitet Anfragen server-zu-server an die API weiter und gibt die Client-IP für das Rate-Limiting mit. Gleiche Auftragsverarbeiter (Hetzner, Cloudflare), keine neuen Dritten.
+- Cover im Web-Konto lädt der Browser direkt von Google Books / Open Library (IP sichtbar), wie in der App.
+- Datenexport (JSON/CSV, Art. 20 DSGVO) im Web-Konto und über `GET /v1/account/export`; die App bietet keinen Export. Kontolöschung zusätzlich im Browser (`/de/konto`).
+- Apple-Angaben (Abschnitt oben) bleiben unverändert: Sie beziehen sich nur auf die App-Binary und deren Datenerhebung. Die Website fällt nicht unter die App-Store-Labels; dieselben Kontodaten sind dort bereits als „mit Identität verknüpft“ deklariert. Web-Cookie und Web-Zugriff sind in der Datenschutzerklärung abgedeckt (Abschnitte 4, 10, 11, 14).
+- Offen: Rechtsgrundlage Cover-Abruf (Google, USA) und weitere [TODO] der Datenschutzerklärung bleiben bestehen.
