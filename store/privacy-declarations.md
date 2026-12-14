@@ -1,18 +1,40 @@
 # Store-Datenschutzdeklaration – Arbeitsgrundlage
 
-Vor Einreichung anhand eines Release-Binaries und Netzwerkprotokolls erneut prüfen.
+Vor Einreichung anhand eines Release-Binaries und Netzwerkprotokolls erneut prüfen. Maßgebliche Zuordnung zu Apples Kategorien: `store/app-store-connect.md`, Abschnitt 3.
 
-| Datentyp | Erhoben | Mit Identität verknüpft | Zweck | Geteilt |
-|---|---:|---:|---|---:|
-| Name | Nur Cloudkonto | Ja | Kontoverwaltung | Nein |
-| E-Mail-Adresse | Nur Cloudkonto | Ja | Login, Verifikation, Reset, Support | Resend als Auftragsverarbeiter |
-| Bibliothek, Lesestatus, Notizen | Nur Cloudkonto | Ja | App-Funktion und Synchronisierung | Nein |
-| IP-/Serverprotokolle | Bei API-Nutzung | Indirekt möglich | Sicherheit, Missbrauchsschutz, Betrieb | Cloudflare/Hetzner als Auftragsverarbeiter |
-| Absturzdaten (Crash Data) | Ja, bei Abstürzen | Nein | App-Funktion (Stabilität) | Sentry (Functional Software Inc.) als Auftragsverarbeiter |
-| Leistungsdaten (Performance Data) | Ja, Stichprobe 10 % | Nein | App-Funktion | Sentry (Functional Software Inc.) als Auftragsverarbeiter |
-| Kamera-/Videodaten | Nein | Nein | Barcodeerkennung auf dem Gerät | Nein |
+## Apple-Datenschutzangaben (App Store)
+
+Tracking: **Nein** (kein IDFA, keine Werbe-SDKs, keine Weitergabe an Datenhändler).
+
+| Apple-Datentyp | Erhoben | Mit Identität verknüpft | Tracking | Zweck |
+|---|---:|---:|---:|---|
+| Kontaktinformationen: Name | Ja (nur Cloudkonto) | Ja | Nein | App-Funktionalität |
+| Kontaktinformationen: E-Mail-Adresse | Ja (nur Cloudkonto) | Ja | Nein | App-Funktionalität (Login, Verifikation, Reset, Support) |
+| Nutzerinhalte: Sonstige Nutzerinhalte (Bücher, Lesestatus, Notizen) | Ja (nur Cloudkonto) | Ja | Nein | App-Funktionalität (Synchronisierung) |
+| Kennungen: Nutzer-ID (Konto-UUID, Sitzung) | Ja (nur Cloudkonto) | Ja | Nein | App-Funktionalität |
+| Diagnose: Absturzdaten | Ja, bei Abstürzen | Nein | Nein | App-Funktionalität (Stabilität) |
+| Diagnose: Leistungsdaten | Ja, Stichprobe 10 % | Nein | Nein | App-Funktionalität |
+| Fotos/Videos (Kamera) | Nein | Nein | Nein | nur Barcodeerkennung auf dem Gerät |
+| Standort, Kontakte, Gesundheit, Finanzen, Suchverlauf, Nutzungsdaten, Werbedaten | Nein | | | |
+
+## Datenflüsse im Detail
+
+| Daten | Wann | Empfänger / Rolle | Anmerkung |
+|---|---|---|---|
+| Name, E-Mail | Registrierung (Cloudkonto) | Bookstate-API (Hetzner, hinter Cloudflare) | Gespeichert in PostgreSQL |
+| Passwort | Registrierung/Anmeldung | Bookstate-API | Nur als Hash (`passwordHash`) gespeichert; Übertragung per HTTPS |
+| Sitzungs- und Verifikations-/Reset-Token | Anmeldung, Mails | Bookstate-API | Nur als Hash (`tokenHash`) in der Datenbank; Token auf dem Gerät im Schlüsselbund (`expo-secure-store`) |
+| E-Mail-Adresse, Name, Link | Verifikations-/Reset-Mails | Resend (Auftragsverarbeiter) | Nur transaktionale Mails |
+| Bibliothek, Lesestatus, Notizen | Nutzung mit Cloudkonto | Bookstate-API | Kaskadenlöschung mit dem Konto |
+| ISBN | Scan/manuelle Eingabe, Metadatensuche | Bookstate-API → Google Books und Open Library (vom Server aus) | Ohne Nutzerbezug (keine IP, E-Mail oder ID an Dritte); Ergebnis wird in `BookMetadataCache` zwischengespeichert. Die App ruft die Drittdienste nicht direkt auf |
+| IP-Adresse, Zugriffsprotokolle | Jede API-Anfrage | Bookstate-API, nginx, Cloudflare/Hetzner (Auftragsverarbeiter) | Rate-Limiting (kurzlebig, im Speicher) und Serverlogs für Sicherheit/Betrieb. Nicht als „erhoben“ deklariert, solange nur transient/kurz zur Missbrauchsabwehr genutzt; Aufbewahrung festlegen und in der Datenschutzerklärung nennen |
+| Absturz-/Leistungsdaten | Release-Builds | Sentry (Functional Software Inc., EU-Region empfohlen) als Auftragsverarbeiter | `sendDefaultPii: false`, keine User-ID, `user`, Request-Bodies, Cookies, Auth-Header entfernt, E-Mails und Bearer-Token geschwärzt (`src/lib/sentry.ts`); Traces-Stichprobe 10 % |
+| Kamerabild | Scannen | nur Gerät | Barcodeerkennung lokal, Bilder werden weder gespeichert noch übertragen |
+
+## Hinweise
 
 - Keine Werbung, Werbe-ID, Analytics, Standortdaten, Kontakte oder Tracking.
-- Transportverschlüsselung per HTTPS; Kontolöschung in der App und unter der öffentlichen Löschseite.
-- Im Gastmodus verlassen Bibliotheksdaten und Notizen das Gerät nicht. Nur die ISBN wird für die Metadatensuche an die Bookstate-API übertragen.
-- Sentry: Apple-Kategorie Diagnostics (Crash Data, Performance Data), nicht mit dem Nutzer verknüpft, nicht für Tracking, Zweck App-Funktionalität. Keine User-ID, E-Mail oder Request-Bodies; `sendDefaultPii` ist aus, E-Mails und Session-Token werden vor dem Senden entfernt (`src/lib/sentry.ts`).
+- Transportverschlüsselung per HTTPS; Kontolöschung in der App (Einstellungen → Kontodetails) und unter der öffentlichen Löschseite https://bookstate.muhrindustries.com/konto-loeschen.
+- Im Gastmodus verlassen Bibliotheksdaten und Notizen das Gerät nicht. Es wird nur die ISBN für die Metadatensuche an die Bookstate-API übertragen (ohne Kontobezug); der Server fragt damit Google Books und Open Library ab.
+- Sentry: Apple-Kategorie Diagnose (Absturzdaten, Leistungsdaten), nicht mit dem Nutzer verknüpft, nicht für Tracking, Zweck App-Funktionalität.
+- Offen: Datenschutzerklärung muss Sentry (AVV/DPA), Resend, Hosting, Google Books/Open Library, Server-Logs inkl. IP mit Speicherdauer nennen.
