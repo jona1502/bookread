@@ -3,11 +3,12 @@ import { createBook, deleteBook, getBook, listBooks, updateBook } from '@/lib/bo
 import type { BookDraft, ReadingStatus } from '@/lib/types';
 
 export const libraryKey = ['library'] as const;
-export function useLibrary() { return useQuery({ queryKey: libraryKey, queryFn: listBooks }); }
+export function useLibrary() { return useQuery({ queryKey: libraryKey, queryFn: listBooks, staleTime: 30_000, refetchOnWindowFocus: true, refetchOnReconnect: true }); }
 export function useBook(id?: string) {
   const client = useQueryClient();
   const cached = client.getQueryData<import('@/lib/types').LibraryBook[]>(libraryKey)?.find((book) => book.id === id);
-  return useQuery({ queryKey: ['book', id], queryFn: () => getBook(id!), enabled: Boolean(id), initialData: cached });
+  const cachedAt = client.getQueryState(libraryKey)?.dataUpdatedAt;
+  return useQuery({ queryKey: ['book', id], queryFn: () => getBook(id!), enabled: Boolean(id), initialData: cached, initialDataUpdatedAt: cachedAt, staleTime: 30_000, refetchOnWindowFocus: true, refetchOnReconnect: true });
 }
 
 export function useCreateBook() {

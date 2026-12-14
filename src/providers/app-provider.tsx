@@ -1,17 +1,17 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
-import { QueryClient, onlineManager } from '@tanstack/react-query';
+import { QueryClient, focusManager, onlineManager } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { createContext, type PropsWithChildren, useContext, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, AppState, type AppStateStatus, Platform, StyleSheet, View } from 'react-native';
 import '@/lib/i18n';
 import { authApi } from '@/lib/auth';
 import type { ApiSession } from '@/lib/api';
 import { brand } from '@/constants/brand';
 import { colors } from '@/constants/colors';
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, gcTime: 1000 * 60 * 60 * 24, retry: 1 } } });
+const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, gcTime: 1000 * 60 * 60 * 24, retry: 1 } } });
 const serverStorage = { getItem: async () => null, setItem: async () => undefined, removeItem: async () => undefined };
 const storage = Platform.OS === 'web' && typeof window === 'undefined' ? serverStorage : AsyncStorage;
 const persister = createAsyncStoragePersister({ storage, key: brand.storage.queryCache });
@@ -44,7 +44,13 @@ async function migrateQueryCache() {
 
 export function AppProvider({ children }: PropsWithChildren) {
   const [storageReady, setStorageReady] = useState(false);
-  useEffect(() => NetInfo.addEventListener((state) => onlineManager.setOnline(Boolean(state.isConnected))), []);
+  useEffect(() => NetInfo.addEventListener((state) => onlineManager.setOnline(state.isConnected !== false && state.isInternetReachable !== false)), []);
+  // Refetch stale queries when the app returns to the foreground so web changes show up.
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const subscription = AppState.addEventListener('change', (status: AppStateStatus) => focusManager.setFocused(status === 'active'));
+    return () => subscription.remove();
+  }, []);
   useEffect(() => { migrateQueryCache().finally(() => setStorageReady(true)); }, []);
   if (!storageReady) return <AuthLoading />;
   return <PersistQueryClientProvider client={queryClient} persistOptions={{ persister, buster: 'bookstate-v1' }}><AuthProvider>{children}</AuthProvider></PersistQueryClientProvider>;
