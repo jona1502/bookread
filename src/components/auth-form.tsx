@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { errorText } from '@/lib/errors';
 import { Alert, View } from 'react-native';
 import { Link, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -24,7 +25,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' | 'reset' }) {
     } catch (error) {
       if (mode === 'login' && error instanceof ApiError && error.code === 'EMAIL_NOT_VERIFIED') {
         Alert.alert(t('emailNotVerified'), t('emailNotVerifiedHint'), [{ text: t('cancel'), style: 'cancel' }, { text: t('resendVerification'), onPress: () => authApi.resendVerification(email.trim()).then(() => Alert.alert(t('verificationResent'))).catch(() => Alert.alert(t('genericError'))) }]);
-      } else Alert.alert(error instanceof Error ? error.message : t('genericError'));
+      } else Alert.alert(t('genericError'), errorText(error, t));
     } finally { setLoading(false); }
   };
   const title = t(mode === 'login' ? 'signIn' : mode === 'register' ? 'signUp' : 'resetPassword');

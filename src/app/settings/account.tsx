@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { errorText } from '@/lib/errors';
 import { Alert, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Button, Field, Notice, Screen } from '@/components/core';
@@ -24,7 +25,7 @@ export default function AccountSettingsScreen() {
       setCurrentPassword('');
       Alert.alert(t('profileUpdated'));
     } catch (error) {
-      Alert.alert(error instanceof Error ? error.message : t('genericError'));
+      Alert.alert(t('genericError'), errorText(error, t));
     } finally { setProfileBusy(false); }
   };
 
@@ -34,7 +35,7 @@ export default function AccountSettingsScreen() {
       if (!online) return Alert.alert(t('offlineAction'));
       setDeleteBusy(true);
       try { await deleteAccount(); }
-      catch (error) { Alert.alert(error instanceof Error ? error.message : t('genericError')); }
+      catch (error) { Alert.alert(t('genericError'), errorText(error, t)); }
       finally { setDeleteBusy(false); }
     } },
   ]);
