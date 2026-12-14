@@ -35,6 +35,6 @@ Tracking: **Nein** (kein IDFA, keine Werbe-SDKs, keine Weitergabe an Datenhändl
 
 - Keine Werbung, Werbe-ID, Analytics, Standortdaten, Kontakte oder Tracking.
 - Transportverschlüsselung per HTTPS; Kontolöschung in der App (Einstellungen → Kontodetails) und unter der öffentlichen Löschseite https://bookstate.muhrindustries.com/konto-loeschen.
-- Im Gastmodus verlassen Bibliotheksdaten und Notizen das Gerät nicht. Es wird nur die ISBN für die Metadatensuche an die Bookstate-API übertragen (ohne Kontobezug); der Server fragt damit Google Books und Open Library ab.
+- Im Gastmodus verlassen Bibliotheksdaten und Notizen das Gerät nicht. Es wird nur die ISBN für die Metadatensuche an die Bookstate-API übertragen (ohne Kontobezug); der Server fragt damit Google Books und Open Library ab. Cover-Bilder lädt die App direkt von den Bildservern dieser Anbieter; dabei sehen diese die IP-Adresse des Geräts (kein Kontobezug, kein Tracking, keine Erhebung durch Bookstate).
 - Sentry: Apple-Kategorie Diagnose (Absturzdaten, Leistungsdaten), nicht mit dem Nutzer verknüpft, nicht für Tracking, Zweck App-Funktionalität.
 - Offen: Datenschutzerklärung muss Sentry (AVV/DPA), Resend, Hosting, Google Books/Open Library, Server-Logs inkl. IP mit Speicherdauer nennen.

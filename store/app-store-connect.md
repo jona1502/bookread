@@ -150,9 +150,9 @@ Vorab-Check Website: `/de/datenschutz`, `/de/impressum`, `/support`, `/konto-loe
 2. Rechtsträger laut Impressum für Copyright-Zeile und DSA-Händlerangaben festlegen.
 3. DSA-Händlerstatus in ASC ausfüllen (Name, Adresse, Telefon, E-Mail).
 4. Free Apps Agreement aktiv bestätigen.
-5. Anwaltlich geprüfte Datenschutzerklärung und Impressum veröffentlichen (Platzhalter entfernen). Datenschutzerklärung muss nennen: Konto-Daten, Server-Logs inkl. IP und Speicherdauer, Resend, Hosting (Hetzner/Cloudflare), Sentry (Functional Software Inc., EU-Region) mit AVV/DPA, ISBN-Abfragen bei Google Books/Open Library, Löschung, Rechte nach DSGVO.
+5. Datenschutzerklärung ist als Entwurf (DE/EN) in `web/src/content/{de,en}.ts` (`legal.datenschutz`) geschrieben, aber noch nicht anwaltlich geprüft. Offene `[TODO ...]`-Platzhalter (auf der Seite gelb markiert): Verantwortlicher/Anschrift laut Impressum, Datenschutzbeauftragte/r, Aufsichtsbehörde, Resend-Region, Hetzner-Standort, AVV mit Hetzner/Cloudflare/Resend/Sentry, DPF-/SCC-Status je Anbieter, Cloudflare-Log-Aufbewahrung, typische Aufbewahrungsdauer der Server-Logs, Sentry-Region/IP-Speicherung/Aufbewahrung, Löschfrist für nicht bestätigte Konten (derzeit keine automatische Löschung), Löschfrist Support-E-Mails, Backup-Speicherort, Cover-Hosts/Rechtsgrundlage, Altersgrenze Kinder. Impressum und AGB sind weiterhin Platzhalter.
 6. Sentry: Projekt in EU-Region, DPA abschließen, `EXPO_PUBLIC_SENTRY_DSN` in EAS setzen.
-7. Log-Aufbewahrung für API/nginx festlegen (Basis für die IP-Entscheidung in Abschnitt 3).
+7. Log-Aufbewahrung für API/nginx festlegen (Basis für die IP-Entscheidung in Abschnitt 3). Ist: Docker json-file, 3 x 10 MB je Dienst, nginx-Access-Log mit IP/URL/User-Agent, keine feste Zeitdauer.
 8. Review-Demo-Konto: `ADMIN_EMAIL`/`ADMIN_PASSWORD` in `.env.production` setzen, Login testen, Daten in ASC eintragen.
 9. Kontaktdaten (Name, Telefon, E-Mail) für App-Review-Informationen.
 10. Prüfen, ob `ios.supportsTablet` effektiv aus ist (Abschnitt 6).
@@ -160,3 +160,4 @@ Vorab-Check Website: `/de/datenschutz`, `/de/impressum`, `/support`, `/konto-loe
 12. Produktions-API und Website live (`/health/ready`, Mailversand per Resend verifiziert: SPF/DKIM/DMARC).
 13. Datenschutzangaben (Abschnitt 3) nach Release-Build und Netzwerkprotokoll erneut verifizieren; bei neuen SDKs oder Analytics aktualisieren.
 14. Review-Notes (`store/review-notes.md`) in ASC einfügen.
+15. Cover-Bilder lädt die App direkt von Drittservern (`coverUrl` aus Google Books/Open Library in `book-card.tsx`/`book-editor.tsx`); das widerspricht der Aussage in Abschnitt 6, die App spreche nur mit `api.bookstate.muhrindustries.com`. Entweder Cover über die eigene API proxyen oder Abschnitt 3/6 und Datenschutzerklärung (Abschnitt 5) anpassen.
