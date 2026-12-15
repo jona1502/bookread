@@ -7,7 +7,7 @@ export const agb = {
   de: {
     title: "Nutzungsbedingungen",
     intro:
-      "Diese Bedingungen regeln die Nutzung der kostenlosen App Bookstate (iOS und Android) und der Website bookstate.muhrindustries.com.",
+      "Diese Bedingungen regeln die Nutzung der kostenlosen App Bookread (iOS und Android) und der Website bookread.muhrindustries.com.",
     draft:
       "Entwurf zur rechtlichen Prüfung. Angaben in eckigen Klammern [...] sind noch zu ergänzen.",
     updated: "Stand: Dezember 2026",
@@ -15,16 +15,16 @@ export const agb = {
       {
         title: "1. Geltungsbereich und Anbieter",
         paragraphs: [
-          "Diese Nutzungsbedingungen gelten zwischen dir und dem Anbieter von Bookstate für die Nutzung der App, der Website und der zugehörigen Schnittstelle (api.bookstate.muhrindustries.com).",
+          "Diese Nutzungsbedingungen gelten zwischen dir und dem Anbieter von Bookread für die Nutzung der App, der Website und der zugehörigen Schnittstelle (api.bookread.muhrindustries.com).",
           "Anbieter ist [Anbieter: Name/Firma und Anschrift laut Impressum]. Alle Angaben zum Anbieter findest du im Impressum.",
-          "Bookstate richtet sich an Verbraucherinnen und Verbraucher. Abweichende Bedingungen von dir gelten nicht.",
+          "Bookread richtet sich an Verbraucherinnen und Verbraucher. Abweichende Bedingungen von dir gelten nicht.",
         ],
       },
       {
         title: "2. Leistungsbeschreibung",
         paragraphs: [
-          "Mit Bookstate erfasst du Bücher per ISBN-Barcode oder QR-Code, führst eine Bibliothek mit Lesestatus und Notizen und durchsuchst sie. Die Nutzung ist kostenlos. Es gibt keine Zahlungen, keine In-App-Käufe und keine Werbung.",
-          "Du kannst Bookstate auf zwei Arten nutzen:",
+          "Mit Bookread erfasst du Bücher per ISBN-Barcode oder QR-Code, führst eine Bibliothek mit Lesestatus und Notizen und durchsuchst sie. Die Nutzung ist kostenlos. Es gibt keine Zahlungen, keine In-App-Käufe und keine Werbung.",
+          "Du kannst Bookread auf zwei Arten nutzen:",
         ],
         bullets: [
           "Gastmodus: Deine Bibliothek liegt nur auf deinem Gerät. Wir haben darauf keinen Zugriff und können sie nicht wiederherstellen.",
@@ -47,7 +47,7 @@ export const agb = {
       },
       {
         title: "4. Pflichten und unzulässige Nutzung",
-        paragraphs: ["Bitte nutze Bookstate fair. Nicht erlaubt ist insbesondere:"],
+        paragraphs: ["Bitte nutze Bookread fair. Nicht erlaubt ist insbesondere:"],
         bullets: [
           "die Systeme oder Schnittstellen zu stören, zu überlasten oder zu manipulieren,",
           "Daten automatisiert in großem Umfang abzurufen (Scraping) oder die Schnittstelle außerhalb der App zu nutzen,",
@@ -63,7 +63,7 @@ export const agb = {
         title: "5. Deine Inhalte",
         paragraphs: [
           "Deine Bücherlisten, Lesestatus und Notizen gehören dir. Wir erwerben daran keine Eigentumsrechte.",
-          "Du räumst uns nur das Recht ein, diese Inhalte zu speichern und zu verarbeiten, soweit es nötig ist, um dir Bookstate bereitzustellen (zum Beispiel Synchronisierung und Anzeige). Wir veröffentlichen deine Inhalte nicht und zeigen sie keinen anderen Nutzern. Einzelheiten zu personenbezogenen Daten stehen in der Datenschutzerklärung.",
+          "Du räumst uns nur das Recht ein, diese Inhalte zu speichern und zu verarbeiten, soweit es nötig ist, um dir Bookread bereitzustellen (zum Beispiel Synchronisierung und Anzeige). Wir veröffentlichen deine Inhalte nicht und zeigen sie keinen anderen Nutzern. Einzelheiten zu personenbezogenen Daten stehen in der Datenschutzerklärung.",
           "Du bist für deine Inhalte verantwortlich. Die Rechte an Buchdaten und Covern von Dritten (Verlage, Autoren, Datenanbieter) bleiben bei diesen.",
         ],
       },
@@ -71,7 +71,7 @@ export const agb = {
         title: "6. Verfügbarkeit und Änderungen des Dienstes",
         paragraphs: [
           "Wir bemühen uns um einen störungsfreien Betrieb, können aber keine ständige Verfügbarkeit zusagen. Wartung, Störungen oder Ausfälle von Drittanbietern können den Dienst zeitweise einschränken.",
-          "Da Bookstate kostenlos ist, dürfen wir Funktionen ändern, ergänzen oder einstellen, soweit dies für dich zumutbar ist. Wenn wir den Dienst ganz einstellen, kündigen wir das rechtzeitig vorher an (in der App, auf der Website oder per E-Mail), damit du deine Daten sichern kannst.",
+          "Da Bookread kostenlos ist, dürfen wir Funktionen ändern, ergänzen oder einstellen, soweit dies für dich zumutbar ist. Wenn wir den Dienst ganz einstellen, kündigen wir das rechtzeitig vorher an (in der App, auf der Website oder per E-Mail), damit du deine Daten sichern kannst.",
         ],
       },
       {
@@ -120,7 +120,7 @@ export const agb = {
   en: {
     title: "Terms of Use",
     intro:
-      "These terms govern the use of the free Bookstate app (iOS and Android) and the website bookstate.muhrindustries.com. Courtesy translation: the German version is legally binding.",
+      "These terms govern the use of the free Bookread app (iOS and Android) and the website bookread.muhrindustries.com. Courtesy translation: the German version is legally binding.",
     draft:
       "Draft pending legal review. Items in square brackets [...] still need to be filled in.",
     updated: "Last updated: December 2026",
@@ -128,16 +128,16 @@ export const agb = {
       {
         title: "1. Scope and provider",
         paragraphs: [
-          "These terms apply between you and the provider of Bookstate for the use of the app, the website and the related API (api.bookstate.muhrindustries.com).",
+          "These terms apply between you and the provider of Bookread for the use of the app, the website and the related API (api.bookread.muhrindustries.com).",
           "The provider is [Provider: name/company and address as in the legal notice]. See the Impressum (legal notice) for all provider details.",
-          "Bookstate is aimed at consumers. Any conflicting terms of yours do not apply.",
+          "Bookread is aimed at consumers. Any conflicting terms of yours do not apply.",
         ],
       },
       {
         title: "2. Description of the service",
         paragraphs: [
-          "With Bookstate you capture books via ISBN barcode or QR code, keep a library with reading status and notes, and search it. Use is free of charge. There are no payments, no in-app purchases and no ads.",
-          "You can use Bookstate in two ways:",
+          "With Bookread you capture books via ISBN barcode or QR code, keep a library with reading status and notes, and search it. Use is free of charge. There are no payments, no in-app purchases and no ads.",
+          "You can use Bookread in two ways:",
         ],
         bullets: [
           "Guest mode: your library stays on your device only. We have no access to it and cannot restore it.",
@@ -160,7 +160,7 @@ export const agb = {
       },
       {
         title: "4. Obligations and prohibited use",
-        paragraphs: ["Please use Bookstate fairly. In particular, you must not:"],
+        paragraphs: ["Please use Bookread fairly. In particular, you must not:"],
         bullets: [
           "disrupt, overload or manipulate our systems or interfaces,",
           "retrieve data in bulk by automated means (scraping) or use the API outside the app,",
@@ -176,7 +176,7 @@ export const agb = {
         title: "5. Your content",
         paragraphs: [
           "Your book lists, reading statuses and notes belong to you. We acquire no ownership rights in them.",
-          "You grant us only the right to store and process this content as needed to provide Bookstate to you (for example syncing and display). We do not publish your content and do not show it to other users. Details on personal data are in the privacy policy.",
+          "You grant us only the right to store and process this content as needed to provide Bookread to you (for example syncing and display). We do not publish your content and do not show it to other users. Details on personal data are in the privacy policy.",
           "You are responsible for your content. Rights in third-party book data and covers (publishers, authors, data providers) remain with them.",
         ],
       },
@@ -184,7 +184,7 @@ export const agb = {
         title: "6. Availability and changes to the service",
         paragraphs: [
           "We strive for trouble-free operation but cannot promise permanent availability. Maintenance, faults or outages at third-party providers may temporarily limit the service.",
-          "Because Bookstate is free, we may change, add or discontinue features where reasonable for you. If we discontinue the service entirely, we will announce it in good time (in the app, on the website or by email) so you can back up your data.",
+          "Because Bookread is free, we may change, add or discontinue features where reasonable for you. If we discontinue the service entirely, we will announce it in good time (in the app, on the website or by email) so you can back up your data.",
         ],
       },
       {

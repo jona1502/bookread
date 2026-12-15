@@ -11,7 +11,7 @@ export const de = {
   meta: {
     tagline: "Dein Regal. Immer dabei.",
     description:
-      "Bookstate scannt deine Bücher in Sekunden und macht aus deinem Regal eine durchsuchbare Bibliothek — mit Lesestatus, Notizen und allem, was du besitzt.",
+      "Bookread scannt deine Bücher in Sekunden und macht aus deinem Regal eine durchsuchbare Bibliothek — mit Lesestatus, Notizen und allem, was du besitzt.",
   },
 
   nav: {
@@ -37,7 +37,7 @@ export const de = {
     eyebrow: "Warum",
     title:
       "Ein Regal ist ein schönes Möbelstück und ein schlechtes Verzeichnis.",
-    lead: "Es sieht gut aus, aber es beantwortet keine Frage. Genau da setzt Bookstate an.",
+    lead: "Es sieht gut aus, aber es beantwortet keine Frage. Genau da setzt Bookread an.",
     items: [
       {
         title: "Hab ich das schon?",
@@ -61,7 +61,7 @@ export const de = {
       {
         number: "01",
         title: "Scannen",
-        body: "Halte den Barcode auf der Rückseite in die Kamera. Bookstate erkennt EAN-13 und QR-Codes live, ohne Auslöser.",
+        body: "Halte den Barcode auf der Rückseite in die Kamera. Bookread erkennt EAN-13 und QR-Codes live, ohne Auslöser.",
       },
       {
         number: "02",
@@ -79,7 +79,7 @@ export const de = {
   features: {
     eyebrow: "Funktionen",
     title: "Gebaut für Menschen, die zu viele Bücher haben",
-    lead: "Keine sozialen Feeds, keine Empfehlungsalgorithmen, keine Leseziele. Bookstate verwaltet, was dir gehört.",
+    lead: "Keine sozialen Feeds, keine Empfehlungsalgorithmen, keine Leseziele. Bookread verwaltet, was dir gehört.",
     items: [
       {
         icon: "barcode",
@@ -96,7 +96,7 @@ export const de = {
         icon: "sparkle",
         eyebrow: "Synchronisierung",
         title: "Lokal starten, später synchronisieren.",
-        body: "Nutze Bookstate sofort als Gast. Wenn du später ein Konto erstellst, kannst du deine lokale Bibliothek nach einer Konfliktprüfung sicher übernehmen.",
+        body: "Nutze Bookread sofort als Gast. Wenn du später ein Konto erstellst, kannst du deine lokale Bibliothek nach einer Konfliktprüfung sicher übernehmen.",
         points: [
           "Gastmodus ohne Konto",
           "Bestätigter Datenimport",
@@ -148,7 +148,7 @@ export const de = {
           "Zum Lesen nicht. Deine zuletzt geladene Bibliothek bleibt offline verfügbar. Neue Bücher scannen und Änderungen speichern brauchen Verbindung.",
       },
       {
-        question: "Verfolgt Bookstate mein Verhalten?",
+        question: "Verfolgt Bookread mein Verhalten?",
         answer:
           "Nein. Version 1 enthält weder Werbe- noch Analyse-SDKs und verwendet keine Werbe-ID.",
       },
@@ -167,7 +167,7 @@ export const de = {
     items: [
       {
         title: "Keine Werbung, kein Weiterverkauf",
-        body: "Bookstate enthält in Version 1 weder Werbung noch Tracking. Deine Bibliothek wird nicht verkauft oder für Werbeprofile verwendet.",
+        body: "Bookread enthält in Version 1 weder Werbung noch Tracking. Deine Bibliothek wird nicht verkauft oder für Werbeprofile verwendet.",
       },
       {
         title: "Kein Tracker in der App",
@@ -182,7 +182,7 @@ export const de = {
 
   finalCta: {
     title: "Schreib dein Regal einmal ab. Danach nie wieder.",
-    body: "Bookstate ist noch nicht im Store. Trag dich ein, dann bekommst du Bescheid, sobald es losgeht.",
+    body: "Bookread ist noch nicht im Store. Trag dich ein, dann bekommst du Bescheid, sobald es losgeht.",
     cta: "Auf die Warteliste",
     note: "Eine Mail zum Start. Sonst nichts.",
   },
@@ -286,7 +286,7 @@ export const de = {
     datenschutz: {
       title: "Datenschutzerklärung",
       intro:
-        "Informationen zur Verarbeitung personenbezogener Daten nach Art. 13 und 14 DSGVO für die Bookstate-App (iOS und Android), die Website bookstate.muhrindustries.com und die Schnittstelle api.bookstate.muhrindustries.com.",
+        "Informationen zur Verarbeitung personenbezogener Daten nach Art. 13 und 14 DSGVO für die Bookread-App (iOS und Android), die Website bookread.muhrindustries.com und die Schnittstelle api.bookread.muhrindustries.com.",
       draft:
         "Entwurf zur rechtlichen Prüfung. Angaben in eckigen Klammern [...] sind noch zu ergänzen.",
       updated: "Stand: Dezember 2026",
@@ -302,7 +302,7 @@ export const de = {
         {
           title: "2. Überblick",
           paragraphs: [
-            "Bookstate ist eine App, mit der du Bücher per ISBN-Barcode erfasst und eine Bibliothek mit Lesestatus und Notizen führst. Du kannst die App ohne Konto (Gastmodus) oder mit Konto nutzen. Mit einem Konto kannst du deine Bibliothek zusätzlich im Browser auf der Website ansehen und verwalten. Wir verarbeiten nur die Daten, die dafür nötig sind.",
+            "Bookread ist eine App, mit der du Bücher per ISBN-Barcode erfasst und eine Bibliothek mit Lesestatus und Notizen führst. Du kannst die App ohne Konto (Gastmodus) oder mit Konto nutzen. Mit einem Konto kannst du deine Bibliothek zusätzlich im Browser auf der Website ansehen und verwalten. Wir verarbeiten nur die Daten, die dafür nötig sind.",
             "Wir setzen keine Werbung, keine Werbe-IDs und keine Analyse- oder Tracking-Dienste ein. Die Website setzt nur ein technisch notwendiges Cookie für die Anmeldung im Web-Konto (siehe Abschnitt 10). Wir geben deine Daten nicht zu Werbezwecken weiter und verkaufen sie nicht.",
           ],
         },
@@ -447,7 +447,7 @@ export const de = {
         {
           title: "16. Kinder",
           paragraphs: [
-            "Bookstate richtet sich nicht gezielt an Kinder. Wenn du jünger als 16 Jahre bist, nutze ein Konto bitte nur mit Zustimmung deiner Sorgeberechtigten. Wenn wir erfahren, dass wir ohne erforderliche Zustimmung Daten eines Kindes erhalten haben, löschen wir diese. [TODO: Altersgrenze und Formulierung juristisch prüfen.]",
+            "Bookread richtet sich nicht gezielt an Kinder. Wenn du jünger als 16 Jahre bist, nutze ein Konto bitte nur mit Zustimmung deiner Sorgeberechtigten. Wenn wir erfahren, dass wir ohne erforderliche Zustimmung Daten eines Kindes erhalten haben, löschen wir diese. [TODO: Altersgrenze und Formulierung juristisch prüfen.]",
           ],
         },
         {

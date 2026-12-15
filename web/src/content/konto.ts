@@ -70,7 +70,7 @@ const de = {
   },
   deleted: {
     title: "Konto gelöscht",
-    body: "Dein Bookstate-Konto wurde dauerhaft gelöscht. Eine lokale Gastbibliothek in der App bleibt unberührt.",
+    body: "Dein Bookread-Konto wurde dauerhaft gelöscht. Eine lokale Gastbibliothek in der App bleibt unberührt.",
     home: "Zur Startseite",
   },
   deletePage: {
@@ -149,7 +149,7 @@ const en: typeof de = {
   },
   deleted: {
     title: "Account deleted",
-    body: "Your Bookstate account has been permanently deleted. A local guest library in the app is not affected.",
+    body: "Your Bookread account has been permanently deleted. A local guest library in the app is not affected.",
     home: "Back to home",
   },
   deletePage: {

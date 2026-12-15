@@ -10,7 +10,7 @@ export const en: Content = {
   meta: {
     tagline: "Your shelf, wherever you are.",
     description:
-      "Bookstate scans your books in seconds and turns your shelf into a searchable library — with reading status, notes and everything you own.",
+      "Bookread scans your books in seconds and turns your shelf into a searchable library — with reading status, notes and everything you own.",
   },
 
   nav: {
@@ -31,7 +31,7 @@ export const en: Content = {
   problems: {
     eyebrow: "Why",
     title: "A shelf is a lovely piece of furniture and a terrible index.",
-    lead: "It looks good, but it answers no questions. That is where Bookstate comes in.",
+    lead: "It looks good, but it answers no questions. That is where Bookread comes in.",
     items: [
       {
         title: "Do I already own this?",
@@ -55,7 +55,7 @@ export const en: Content = {
       {
         number: "01",
         title: "Scan",
-        body: "Point the camera at the barcode on the back. Bookstate reads EAN-13 and QR codes live, with no shutter button.",
+        body: "Point the camera at the barcode on the back. Bookread reads EAN-13 and QR codes live, with no shutter button.",
       },
       {
         number: "02",
@@ -73,7 +73,7 @@ export const en: Content = {
   features: {
     eyebrow: "Features",
     title: "Built for people who own too many books",
-    lead: "No social feeds, no recommendation engine, no reading goals. Bookstate manages what belongs to you.",
+    lead: "No social feeds, no recommendation engine, no reading goals. Bookread manages what belongs to you.",
     items: [
       {
         icon: "barcode",
@@ -90,7 +90,7 @@ export const en: Content = {
         icon: "sparkle",
         eyebrow: "Sync",
         title: "Start locally, sync later.",
-        body: "Use Bookstate immediately as a guest. If you create an account later, you can safely import your local library after reviewing conflicts.",
+        body: "Use Bookread immediately as a guest. If you create an account later, you can safely import your local library after reviewing conflicts.",
         points: [
           "Guest mode without an account",
           "Confirmed data import",
@@ -142,7 +142,7 @@ export const en: Content = {
           "Not for reading. Your most recently loaded library stays available offline. Scanning new books and saving changes need a connection.",
       },
       {
-        question: "Does Bookstate track me?",
+        question: "Does Bookread track me?",
         answer:
           "No. Version 1 contains no advertising SDK, analytics SDK or advertising identifier.",
       },
@@ -161,7 +161,7 @@ export const en: Content = {
     items: [
       {
         title: "No ads, no reselling",
-        body: "Bookstate version 1 contains no advertising or tracking. Your library is never sold or used to build advertising profiles.",
+        body: "Bookread version 1 contains no advertising or tracking. Your library is never sold or used to build advertising profiles.",
       },
       {
         title: "No tracker in the app",
@@ -176,7 +176,7 @@ export const en: Content = {
 
   finalCta: {
     title: "Catalogue your shelf once. Never again after that.",
-    body: "Bookstate is not in the stores yet. Sign up and we will let you know the moment it is.",
+    body: "Bookread is not in the stores yet. Sign up and we will let you know the moment it is.",
     cta: "Join the waitlist",
     note: "One email at launch. Nothing else.",
   },
@@ -283,7 +283,7 @@ export const en: Content = {
     datenschutz: {
       title: "Privacy policy",
       intro:
-        "Information on the processing of personal data under Articles 13 and 14 GDPR for the Bookstate app (iOS and Android), the website bookstate.muhrindustries.com and the interface api.bookstate.muhrindustries.com.",
+        "Information on the processing of personal data under Articles 13 and 14 GDPR for the Bookread app (iOS and Android), the website bookread.muhrindustries.com and the interface api.bookread.muhrindustries.com.",
       draft:
         "Draft for legal review. Items in square brackets [...] still need to be completed.",
       updated: "As of: December 2026",
@@ -299,7 +299,7 @@ export const en: Content = {
         {
           title: "2. Overview",
           paragraphs: [
-            "Bookstate is an app for capturing books by ISBN barcode and keeping a library with reading status and notes. You can use the app without an account (guest mode) or with an account. With an account you can also view and manage your library in the browser on the website. We process only the data needed for that.",
+            "Bookread is an app for capturing books by ISBN barcode and keeping a library with reading status and notes. You can use the app without an account (guest mode) or with an account. With an account you can also view and manage your library in the browser on the website. We process only the data needed for that.",
             "We do not use advertising, advertising IDs or analytics or tracking services. The website sets only one technically necessary cookie for signing in to the web account (see section 10). We do not pass on your data for advertising purposes and we do not sell it.",
           ],
         },
@@ -440,7 +440,7 @@ export const en: Content = {
         {
           title: "16. Children",
           paragraphs: [
-            "Bookstate is not aimed specifically at children. If you are under 16, please use an account only with the consent of your parents or guardians. If we learn that we have received a child's data without the required consent, we will delete it. [TODO: Have the age limit and wording reviewed legally.]",
+            "Bookread is not aimed specifically at children. If you are under 16, please use an account only with the consent of your parents or guardians. If we learn that we have received a child's data without the required consent, we will delete it. [TODO: Have the age limit and wording reviewed legally.]",
           ],
         },
         {
