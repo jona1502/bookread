@@ -1,5 +1,5 @@
 /**
- * Raw App Store screenshots of Bookstate, rendered from the web build with Playwright.
+ * Raw App Store screenshots of Bookread, rendered from the web build with Playwright.
  *
  * Run (from repo root):
  *   npx expo export --platform web --output-dir <WEB_DIR>
@@ -210,7 +210,7 @@ try {
 
     // welcome
     ({ c, page } = await ctx(false));
-    await page.goto(base + '/'); await page.getByText('Bookstate').first().waitFor(); await settle(page);
+    await page.goto(base + '/'); await page.getByText('Bookread').first().waitFor(); await settle(page);
     await shot(page, '05-welcome.png');
     await c.close();
   }

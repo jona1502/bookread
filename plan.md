@@ -1,8 +1,8 @@
-# Bookstate – technischer Umsetzungsplan
+# Bookread – technischer Umsetzungsplan
 
 ## 1. Zielbild
 
-Bookstate wird als mobile iOS-/Android-App mit eigener API und selbst gehosteter
+Bookread wird als mobile iOS-/Android-App mit eigener API und selbst gehosteter
 PostgreSQL-Datenbank betrieben. Die bestehende Expo-App, der ISBN-/QR-Scanner,
 die Bibliotheksfunktionen und der Offline-Lesecache bleiben erhalten. Die
 mobile App kommuniziert ausschließlich mit einer eigenen Fastify-API, die
@@ -102,7 +102,7 @@ ausgeführten Servercode.
 
 Better Auth verwaltet mindestens `User`, `Session`, `Account` und
 `Verification`. Passwörter oder Session-Tokens werden nie in eigenen
-Bookstate-Tabellen gespeichert.
+Bookread-Tabellen gespeichert.
 
 ### `Book`
 

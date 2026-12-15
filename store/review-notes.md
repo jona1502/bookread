@@ -13,9 +13,9 @@
 
 ## Kontolöschung
 
-Einstellungen → Kontodetails → „Konto endgültig löschen“ (nach Eingabe des aktuellen Passworts und Bestätigung werden Konto und alle Bücher dauerhaft entfernt). Öffentliche Löschseite: https://bookstate.muhrindustries.com/konto-loeschen
+Einstellungen → Kontodetails → „Konto endgültig löschen“ (nach Eingabe des aktuellen Passworts und Bestätigung werden Konto und alle Bücher dauerhaft entfernt). Öffentliche Löschseite: https://bookread.muhrindustries.com/konto-loeschen
 
 ## Links
 
-- Datenschutz: https://bookstate.muhrindustries.com/de/datenschutz
-- Support: https://bookstate.muhrindustries.com/support
+- Datenschutz: https://bookread.muhrindustries.com/de/datenschutz
+- Support: https://bookread.muhrindustries.com/support

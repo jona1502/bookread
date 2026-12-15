@@ -6,13 +6,13 @@ Reihenfolge entspricht den Bildschirmen in App Store Connect (ASC). Stand: 2026-
 
 | Feld | Wert |
 |---|---|
-| Name | Bookstate |
-| Bundle-ID | `com.muhrindustries.bookstate` (aus `app.json`; in ASC vorher unter Zertifikate, IDs & Profile registrieren, bzw. durch EAS anlegen lassen) |
-| SKU | `bookstate-ios` (intern, später nicht änderbar) |
+| Name | Bookread |
+| Bundle-ID | `com.muhrindustries.bookread` (aus `app.json`; in ASC vorher unter Zertifikate, IDs & Profile registrieren, bzw. durch EAS anlegen lassen) |
+| SKU | `bookread-ios` (intern, später nicht änderbar) |
 | Primärsprache | Deutsch (de-DE). Zusätzliche Lokalisierung: Englisch (US) |
 | Primäre Kategorie | **Bücher** |
 | Sekundäre Kategorie | **Produktivität** (alternativ Lebensstil; Produktivität passt zu Bibliothek/Notizen/Lesestatus) |
-| Datenschutz-URL | https://bookstate.muhrindustries.com/de/datenschutz |
+| Datenschutz-URL | https://bookread.muhrindustries.com/de/datenschutz |
 
 Begründung Kategorie: Kernfunktion ist ISBN-Scan, Bibliothek und Lesestatus. Nutzer suchen in „Bücher“; dort ist die Konkurrenz thematisch gleich (Buchverwaltung). Produktivität als zweite Kategorie deckt Notizen/Organisation ab.
 
@@ -92,13 +92,13 @@ Begründungen:
 - **Sentry (Absturz-/Leistungsdaten):** `src/lib/sentry.ts`: `sendDefaultPii: false`, `tracesSampleRate: 0.1`, `enabled: !__DEV__`, `beforeSend` löscht `user`, `request.data`, Cookies und sensible Header und ersetzt E-Mail-Adressen sowie Bearer-Token. Es wird keine User-ID gesetzt. Deshalb **nicht mit Identität verknüpft**. Zweck: App-Funktionalität (nicht Analytics, da nur Fehlerbehebung/Stabilität). Hinweis: Sentry-Events enthalten Gerätemodell, OS-Version, App-Version; das ist durch Absturz-/Leistungsdaten abgedeckt. Wer streng sein will, setzt zusätzlich „Sonstige Diagnosedaten“ (nicht verknüpft, App-Funktionalität); das ist nicht falsch, aber nicht zwingend.
 - **IP-Adresse:** Der API-Server verarbeitet die IP für Rate-Limiting (`@fastify/rate-limit`, im Speicher, kurzlebig) und schreibt sie in Fastify-Zugriffsprotokolle (Standard-Logger loggt `remoteAddress`). Sentry erhält die IP wegen `sendDefaultPii: false` nicht. Apple-Definition: Daten sind nur dann „erhoben“, wenn sie dauerhaft gespeichert oder für andere Zwecke als die Echtzeit-Verarbeitung genutzt werden; Daten, die ausschließlich transient zur Anfragebearbeitung, Missbrauchsabwehr bzw. Sicherheit verarbeitet werden, gelten nicht als erhoben. Es gibt keine eigene Apple-Kategorie „IP-Adresse“; sie fiele unter „Kennungen → Geräte-ID“ nur bei Nutzung als Gerätekennung. Entscheidung: **nicht deklarieren**, solange Logs kurz rotieren und nicht für Profilbildung genutzt werden. Dafür muss die Datenschutzerklärung Server-Logs inkl. IP und Speicherdauer nennen.
   - TODO: Log-Aufbewahrung (Docker-Log-Rotation/nginx) festlegen und in der Datenschutzerklärung nennen. Bei langer Aufbewahrung (> wenige Tage) vorsichtshalber „Kennungen → Geräte-ID“ nicht verknüpft/App-Funktionalität ergänzen oder die Logs kürzen.
-- **ISBN an Google Books/Open Library:** Beim Scan sendet der Bookstate-Server (nicht die App) die ISBN an `googleapis.com/books/v1` und `openlibrary.org`. Die ISBN ist kein Nutzerbezug; Nutzer-IP, E-Mail oder ID werden nicht weitergegeben. Daher keine zusätzliche Deklaration. Die App selbst spricht nur mit `api.bookstate.muhrindustries.com`.
+- **ISBN an Google Books/Open Library:** Beim Scan sendet der Bookread-Server (nicht die App) die ISBN an `googleapis.com/books/v1` und `openlibrary.org`. Die ISBN ist kein Nutzerbezug; Nutzer-IP, E-Mail oder ID werden nicht weitergegeben. Daher keine zusätzliche Deklaration. Die App selbst spricht nur mit `api.bookread.muhrindustries.com`.
 - **Kamera:** Nur für Barcodeerkennung auf dem Gerät; Bilder werden weder gespeichert noch hochgeladen → keine Foto-/Videoerhebung. Kameraberechtigungstext steht in `app.json`.
 - **Gastmodus:** Alle Daten lokal in SQLite; bei reinem Gastbetrieb wird nichts außer der ISBN-Metadatenabfrage (siehe oben) an den Server geschickt, ohne Kontobezug. Nicht erhoben.
 - **Verknüpfung insgesamt:** Alle Konto-Daten sind mit der Identität verknüpft; nur Sentry-Diagnosen nicht.
-- **Kontolöschung:** In der App (Einstellungen → Kontodetails) und unter https://bookstate.muhrindustries.com/konto-loeschen. Apple verlangt In-App-Löschung für Apps mit Kontoerstellung (erfüllt). Löschung ist zusätzlich im Browser möglich (`/de/konto`); das ersetzt die In-App-Löschung nicht. Löschung entfernt Konto und Bücher kaskadierend (`onDelete: Cascade`).
+- **Kontolöschung:** In der App (Einstellungen → Kontodetails) und unter https://bookread.muhrindustries.com/konto-loeschen. Apple verlangt In-App-Löschung für Apps mit Kontoerstellung (erfüllt). Löschung ist zusätzlich im Browser möglich (`/de/konto`); das ersetzt die In-App-Löschung nicht. Löschung entfernt Konto und Bücher kaskadierend (`onDelete: Cascade`).
 
-Datenschutz-URL (App-Informationen und Datenschutz-Bildschirm): https://bookstate.muhrindustries.com/de/datenschutz. Optional „Datenschutzoptionen“-URL: nicht nötig.
+Datenschutz-URL (App-Informationen und Datenschutz-Bildschirm): https://bookread.muhrindustries.com/de/datenschutz. Optional „Datenschutzoptionen“-URL: nicht nötig.
 
 Vorlage der Zusammenfassung, wie sie in der Store-Anzeige erscheint: „Mit dir verknüpfte Daten: Kontaktinformationen, Nutzerinhalte, Kennungen. Nicht mit dir verknüpfte Daten: Diagnose.“ Details: `store/privacy-declarations.md`.
 
@@ -123,9 +123,9 @@ Vor Einreichung prüfen: Demo-Konto per Login testen (`server/admin-seed.ts` leg
 
 | Feld | Wert |
 |---|---|
-| Support-URL | https://bookstate.muhrindustries.com/support |
-| Marketing-URL | https://bookstate.muhrindustries.com |
-| Datenschutz-URL | https://bookstate.muhrindustries.com/de/datenschutz |
+| Support-URL | https://bookread.muhrindustries.com/support |
+| Marketing-URL | https://bookread.muhrindustries.com |
+| Datenschutz-URL | https://bookread.muhrindustries.com/de/datenschutz |
 | Copyright | `2026 <TODO: Rechtsträger laut Impressum>` (Rechtsträger noch unbekannt; erst nach Anbieterangaben im Impressum einsetzen) |
 | Versionsnummer | 1.0.0 (`app.json`) |
 | „Was ist neu“ | entfällt bei 1.0 |
@@ -148,7 +148,7 @@ Vorab-Check Website: `/de/datenschutz`, `/de/impressum`, `/support`, `/konto-loe
 
 ## 7a. Lizenzvereinbarung (EULA)
 
-Empfehlung: in App Store Connect die **Standard-EULA von Apple** verwenden (unter „App-Informationen“ → „Lizenzvereinbarung“ nichts Eigenes eintragen). Eine eigene EULA ist nicht nötig. Die Nutzungsbedingungen (`web/src/content/legal/agb.ts`, Seite `/de/agb`) verweisen in Abschnitt 10 auf die Apple-Standard-EULA und nennen Apple als Drittbegünstigten. Link zu den Nutzungsbedingungen in die Beschreibung aufnehmen (z. B. „Nutzungsbedingungen: https://bookstate.muhrindustries.com/de/agb“) und/oder in der App verlinken.
+Empfehlung: in App Store Connect die **Standard-EULA von Apple** verwenden (unter „App-Informationen“ → „Lizenzvereinbarung“ nichts Eigenes eintragen). Eine eigene EULA ist nicht nötig. Die Nutzungsbedingungen (`web/src/content/legal/agb.ts`, Seite `/de/agb`) verweisen in Abschnitt 10 auf die Apple-Standard-EULA und nennen Apple als Drittbegünstigten. Link zu den Nutzungsbedingungen in die Beschreibung aufnehmen (z. B. „Nutzungsbedingungen: https://bookread.muhrindustries.com/de/agb“) und/oder in der App verlinken.
 
 Offene Platzhalter in den Nutzungsbedingungen (auf der Seite gelb markiert):
 
@@ -174,4 +174,4 @@ Offene Platzhalter in den Nutzungsbedingungen (auf der Seite gelb markiert):
 12. Produktions-API und Website live (`/health/ready`, Mailversand per Resend verifiziert: SPF/DKIM/DMARC).
 13. Datenschutzangaben (Abschnitt 3) nach Release-Build und Netzwerkprotokoll erneut verifizieren; bei neuen SDKs oder Analytics aktualisieren.
 14. Review-Notes (`store/review-notes.md`) in ASC einfügen.
-15. Cover-Bilder lädt die App direkt von Drittservern (`coverUrl` aus Google Books/Open Library in `book-card.tsx`/`book-editor.tsx`); das widerspricht der Aussage in Abschnitt 6, die App spreche nur mit `api.bookstate.muhrindustries.com`. Entweder Cover über die eigene API proxyen oder Abschnitt 3/6 und Datenschutzerklärung (Abschnitt 5) anpassen.
+15. Cover-Bilder lädt die App direkt von Drittservern (`coverUrl` aus Google Books/Open Library in `book-card.tsx`/`book-editor.tsx`); das widerspricht der Aussage in Abschnitt 6, die App spreche nur mit `api.bookread.muhrindustries.com`. Entweder Cover über die eigene API proxyen oder Abschnitt 3/6 und Datenschutzerklärung (Abschnitt 5) anpassen.

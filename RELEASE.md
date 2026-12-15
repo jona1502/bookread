@@ -1,8 +1,8 @@
-# Bookstate Release Runbook
+# Bookread Release Runbook
 
 ## Noch extern bereitzustellen
 
-1. Cloudflare-DNS für `bookstate.muhrindustries.com` und `api.bookstate.muhrindustries.com`, Origin-Zertifikat und Hetzner-Firewall einrichten.
+1. Cloudflare-DNS für `bookread.muhrindustries.com` und `api.bookread.muhrindustries.com`, Origin-Zertifikat und Hetzner-Firewall einrichten.
 2. `.env.production` aus der Vorlage mit zufälligem Datenbankpasswort, Resend-Key und Google-Books-Key erstellen; nie committen.
 3. Resend-Domain mit SPF, DKIM und DMARC verifizieren.
 4. Vollständige, anwaltlich geprüfte Anbieterangaben, Datenschutztexte und gegebenenfalls Nutzungsbedingungen einsetzen. Die bestehenden Legal-Seiten sind ausdrücklich noch Platzhalter und dürfen nicht veröffentlicht werden.
@@ -19,7 +19,7 @@
 3. Website neu bauen und deployen, dann prüfen:
 
 ```text
-curl -sI https://bookstate.muhrindustries.com/.well-known/apple-app-site-association
+curl -sI https://bookread.muhrindustries.com/.well-known/apple-app-site-association
 ```
 
 Erwartet: `HTTP/2 200`, `content-type: application/json`, keine Weiterleitung (kein 301/302). Dasselbe für `assetlinks.json`.
