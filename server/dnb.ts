@@ -1,3 +1,4 @@
+import { isbn10To13 } from './isbn';
 import type { MetadataBook } from './book-metadata';
 
 const SRU_URL = 'https://services.dnb.de/sru/dnb';
@@ -91,8 +92,10 @@ export function authorsFromStatement(statement: string): string[] {
     .filter(Boolean);
 }
 
+// Normalized to ISBN-13 so records that only list an ISBN-10 still match the scanned code.
 function recordIsbns(fields: Field[]): string[] {
-  return fields.filter((f) => f.tag === '020').flatMap((f) => f.subs.filter((s) => s.code === 'a' || s.code === '9').map((s) => s.value.replace(/[^0-9Xx]/g, '')));
+  return fields.filter((f) => f.tag === '020').flatMap((f) => f.subs.filter((s) => s.code === 'a' || s.code === '9').map((s) => s.value.replace(/[^0-9Xx]/g, '')))
+    .map((isbn) => (isbn.length === 10 ? isbn10To13(isbn) ?? isbn : isbn));
 }
 
 function toBook(record: ReturnType<typeof parseRecord>, isbn13: string): MetadataBook | null {

@@ -27,7 +27,7 @@ export default function AccountSettingsScreen() {
       if (result.emailVerificationRequired) notify(t('emailChangeTitle'), t('emailChangeHint', { email: result.user.email }));
       else notify(t('profileUpdated'));
     } catch (error) {
-      notify(t('genericError'), errorText(error, t));
+      notify(t('errorTitle'), errorText(error, t));
     } finally { setProfileBusy(false); }
   };
 
@@ -43,7 +43,7 @@ export default function AccountSettingsScreen() {
     if (!online) return notify(t('offlineAction'));
     setDeleteBusy(true);
     try { await deleteAccount(deletePassword); setDeletePassword(''); }
-    catch (error) { notify(t('genericError'), errorText(error, t)); }
+    catch (error) { notify(t('errorTitle'), errorText(error, t)); }
     finally { setDeleteBusy(false); }
   };
 

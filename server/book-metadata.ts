@@ -1,5 +1,5 @@
 import { dnbByIsbn } from './dnb';
-import { validIsbn13 } from './isbn';
+import { isbn10To13, validIsbn13 } from './isbn';
 
 export type MetadataBook = {
   isbn13: string;
@@ -56,13 +56,6 @@ export async function googleSearch(query: string, maxResults: number): Promise<M
   return (await googleVolumes(query, maxResults)).map(googleBook).filter(Boolean) as MetadataBook[];
 }
 
-function isbn10To13(isbn10: string): string | null {
-  const digits = isbn10.replace(/[-\s]/g, '');
-  if (!/^\d{9}[\dXx]$/.test(digits)) return null;
-  const base = `978${digits.slice(0, 9)}`;
-  const sum = [...base].reduce((total, digit, index) => total + Number(digit) * (index % 2 ? 3 : 1), 0);
-  return `${base}${(10 - sum % 10) % 10}`;
-}
 
 /** Picks the volume that is really the scanned edition; the result always carries the scanned ISBN-13. */
 async function googleByIsbn(isbn13: string, signal?: AbortSignal): Promise<MetadataBook | null> {

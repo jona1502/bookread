@@ -29,7 +29,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' | 'reset' }) {
         if (await confirm({ title: t('emailNotVerified'), message: t('emailNotVerifiedHint'), confirmText: t('resendVerification'), cancelText: t('cancel') })) {
           await authApi.resendVerification(email.trim()).then(() => notify(t('verificationResent'))).catch(() => notify(t('genericError')));
         }
-      } else notify(t('genericError'), errorText(error, t));
+      } else notify(t('errorTitle'), errorText(error, t));
     } finally { setLoading(false); }
   };
   const goBack = () => { if (router.canGoBack()) router.back(); else router.replace('/(tabs)/library'); };

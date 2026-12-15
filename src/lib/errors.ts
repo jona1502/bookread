@@ -13,7 +13,7 @@ const codeKeys: Record<string, string> = {
 };
 
 export function alreadyExistsError() { return Object.assign(new Error('Book already exists'), { code: 'ALREADY_EXISTS' }); }
-export function isUniqueConstraintError(error: unknown) { return /UNIQUE constraint failed|SQLITE_CONSTRAINT_UNIQUE|constraint failed/i.test((error as { message?: string } | null)?.message ?? ''); }
+export function isUniqueConstraintError(error: unknown) { return /UNIQUE constraint failed|SQLITE_CONSTRAINT_UNIQUE/i.test((error as { message?: string } | null)?.message ?? ''); }
 
 export function errorText(error: unknown, t: TFunction): string {
   const text = errorKey(error);

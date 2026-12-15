@@ -17,7 +17,9 @@ import type { BookDraft, ReadingStatus } from '@/lib/types';
 export default function NewBookScreen() {
   const { isbn = '' } = useLocalSearchParams<{ isbn: string }>(); const { t, i18n } = useTranslation();
   const router = useRouter(); const online = useOnline(); const create = useCreateBook(); const { user } = useAuth();
-  const lookup = useQuery({ queryKey: ['lookup', isbn, i18n.language], queryFn: () => lookupBook(isbn, i18n.language), enabled: Boolean(isbn && online), retry: (count, error) => !isNetworkError(error) && count < 1 });
+  const lookup = useQuery({ queryKey: ['lookup', isbn, i18n.language], queryFn: () => lookupBook(isbn, i18n.language), enabled: Boolean(isbn && online),
+    // Metadata does not change while the form is open; a background refetch would remount the editor and drop edits.
+    staleTime: Infinity, refetchOnWindowFocus: false, refetchOnReconnect: false, retry: (count, error) => !isNetworkError(error) && count < 1 });
   const manual: BookDraft = { isbn13: isbn, title: '', authors: [], source: 'manual' };
   const draft = lookup.data?.book ?? manual;
   const save = async (book: BookDraft, status: ReadingStatus, notes: string) => {
@@ -32,7 +34,7 @@ export default function NewBookScreen() {
     </View>}
     {!lookup.isError && lookup.data?.found === false && <Notice>{t('noMetadata')}</Notice>}
     {!online && user && <Notice danger>{t('offlineAction')}</Notice>}
-    {!lookup.isLoading && <BookEditor key={lookup.data ? `found-${lookup.dataUpdatedAt}` : 'manual'} initial={draft} onSave={save} loading={create.isPending} disabled={Boolean(user && !online)} />}
+    {!lookup.isLoading && <BookEditor key={`${isbn}-${lookup.data ? 'found' : 'manual'}`} initial={draft} onSave={save} loading={create.isPending} disabled={Boolean(user && !online)} />}
   </Screen>;
 }
 

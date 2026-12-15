@@ -119,6 +119,10 @@ describe('dnbByIsbn', () => {
     stub(wrap([other]));
     expect(await dnbByIsbn('9783442267743')).toBeNull();
   });
+  it('matches records that only list an ISBN-10', async () => {
+    stub(wrap([got.replace('<subfield code="a">9783442267743</subfield>', '<subfield code="a">3-442-26774-9</subfield>')]));
+    expect((await dnbByIsbn('9783442267743'))?.isbn13).toBe('9783442267743');
+  });
   it('maps unknown languages to null', async () => {
     stub(wrap([got.replace('<subfield code="a">ger</subfield>', '<subfield code="a">fre</subfield>')]));
     expect((await dnbByIsbn('9783442267743'))?.language).toBeNull();
