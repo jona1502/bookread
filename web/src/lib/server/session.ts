@@ -25,10 +25,19 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
 /** Nur relative Pfade zulassen, nie `//host` oder `/\host` (Open Redirect). */
 export function safeNext(next: unknown, fallback: string): string {
   if (typeof next !== "string") return fallback;
-  if (!next.startsWith("/") || next.startsWith("//") || next.includes("\\")) {
+  // Nur relative Pfade derselben Origin; Steuerzeichen/Leerzeichen und
+  // Backslashes würden Browser sonst als Protokoll-relative URL auslegen.
+  if (!next.startsWith("/") || next.startsWith("//") || /[\x00-\x20\\]/.test(next)) {
     return fallback;
   }
-  return next;
+  const base = "http://internal.invalid";
+  try {
+    const url = new URL(next, base);
+    if (url.origin !== base) return fallback;
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return fallback;
+  }
 }
 
 export async function requireUser(lang: Locale): Promise<SessionUser> {
