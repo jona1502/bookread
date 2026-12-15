@@ -3,8 +3,8 @@
  */
 
 export const siteConfig = {
-  name: "Bookstate",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://bookstate.muhrindustries.com",
+  name: "Bookread",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://bookread.muhrindustries.com",
   /** Ziel aller Warteliste-Schaltflächen, solange es keine Anmeldung gibt. */
   waitlistEmail:
     process.env.NEXT_PUBLIC_WAITLIST_EMAIL ?? "support@muhrindustries.com",

@@ -21,21 +21,21 @@ Tracking: **Nein** (kein IDFA, keine Werbe-SDKs, keine Weitergabe an Datenhändl
 
 | Daten | Wann | Empfänger / Rolle | Anmerkung |
 |---|---|---|---|
-| Name, E-Mail | Registrierung (Cloudkonto) | Bookstate-API (Hetzner, hinter Cloudflare) | Gespeichert in PostgreSQL |
-| Passwort | Registrierung/Anmeldung | Bookstate-API | Nur als Hash (`passwordHash`) gespeichert; Übertragung per HTTPS |
-| Sitzungs- und Verifikations-/Reset-Token | Anmeldung, Mails | Bookstate-API | Nur als Hash (`tokenHash`) in der Datenbank; Token auf dem Gerät im Schlüsselbund (`expo-secure-store`) |
+| Name, E-Mail | Registrierung (Cloudkonto) | Bookread-API (Hetzner, hinter Cloudflare) | Gespeichert in PostgreSQL |
+| Passwort | Registrierung/Anmeldung | Bookread-API | Nur als Hash (`passwordHash`) gespeichert; Übertragung per HTTPS |
+| Sitzungs- und Verifikations-/Reset-Token | Anmeldung, Mails | Bookread-API | Nur als Hash (`tokenHash`) in der Datenbank; Token auf dem Gerät im Schlüsselbund (`expo-secure-store`) |
 | E-Mail-Adresse, Name, Link | Verifikations-/Reset-Mails | Resend (Auftragsverarbeiter) | Nur transaktionale Mails |
-| Bibliothek, Lesestatus, Notizen | Nutzung mit Cloudkonto | Bookstate-API | Kaskadenlöschung mit dem Konto |
-| ISBN | Scan/manuelle Eingabe, Metadatensuche | Bookstate-API → Google Books und Open Library (vom Server aus) | Ohne Nutzerbezug (keine IP, E-Mail oder ID an Dritte); Ergebnis wird in `BookMetadataCache` zwischengespeichert. Die App ruft die Drittdienste nicht direkt auf |
-| IP-Adresse, Zugriffsprotokolle | Jede API-Anfrage | Bookstate-API, nginx, Cloudflare/Hetzner (Auftragsverarbeiter) | Rate-Limiting (kurzlebig, im Speicher) und Serverlogs für Sicherheit/Betrieb. Nicht als „erhoben“ deklariert, solange nur transient/kurz zur Missbrauchsabwehr genutzt; Aufbewahrung festlegen und in der Datenschutzerklärung nennen |
+| Bibliothek, Lesestatus, Notizen | Nutzung mit Cloudkonto | Bookread-API | Kaskadenlöschung mit dem Konto |
+| ISBN | Scan/manuelle Eingabe, Metadatensuche | Bookread-API → Google Books und Open Library (vom Server aus) | Ohne Nutzerbezug (keine IP, E-Mail oder ID an Dritte); Ergebnis wird in `BookMetadataCache` zwischengespeichert. Die App ruft die Drittdienste nicht direkt auf |
+| IP-Adresse, Zugriffsprotokolle | Jede API-Anfrage | Bookread-API, nginx, Cloudflare/Hetzner (Auftragsverarbeiter) | Rate-Limiting (kurzlebig, im Speicher) und Serverlogs für Sicherheit/Betrieb. Nicht als „erhoben“ deklariert, solange nur transient/kurz zur Missbrauchsabwehr genutzt; Aufbewahrung festlegen und in der Datenschutzerklärung nennen |
 | Absturz-/Leistungsdaten | Release-Builds | Sentry (Functional Software Inc., EU-Region empfohlen) als Auftragsverarbeiter | `sendDefaultPii: false`, keine User-ID, `user`, Request-Bodies, Cookies, Auth-Header entfernt, E-Mails und Bearer-Token geschwärzt (`src/lib/sentry.ts`); Traces-Stichprobe 10 % |
 | Kamerabild | Scannen | nur Gerät | Barcodeerkennung lokal, Bilder werden weder gespeichert noch übertragen |
 
 ## Hinweise
 
 - Keine Werbung, Werbe-ID, Analytics, Standortdaten, Kontakte oder Tracking.
-- Transportverschlüsselung per HTTPS; Kontolöschung in der App (Einstellungen → Kontodetails) und unter der öffentlichen Löschseite https://bookstate.muhrindustries.com/konto-loeschen.
-- Im Gastmodus verlassen Bibliotheksdaten und Notizen das Gerät nicht. Es wird nur die ISBN für die Metadatensuche an die Bookstate-API übertragen (ohne Kontobezug); der Server fragt damit Google Books und Open Library ab. Cover-Bilder lädt die App direkt von den Bildservern dieser Anbieter; dabei sehen diese die IP-Adresse des Geräts (kein Kontobezug, kein Tracking, keine Erhebung durch Bookstate).
+- Transportverschlüsselung per HTTPS; Kontolöschung in der App (Einstellungen → Kontodetails) und unter der öffentlichen Löschseite https://bookread.muhrindustries.com/konto-loeschen.
+- Im Gastmodus verlassen Bibliotheksdaten und Notizen das Gerät nicht. Es wird nur die ISBN für die Metadatensuche an die Bookread-API übertragen (ohne Kontobezug); der Server fragt damit Google Books und Open Library ab. Cover-Bilder lädt die App direkt von den Bildservern dieser Anbieter; dabei sehen diese die IP-Adresse des Geräts (kein Kontobezug, kein Tracking, keine Erhebung durch Bookread).
 - Sentry: Apple-Kategorie Diagnose (Absturzdaten, Leistungsdaten), nicht mit dem Nutzer verknüpft, nicht für Tracking, Zweck App-Funktionalität.
 - Offen: Datenschutzerklärung muss Sentry (AVV/DPA), Resend, Hosting, Google Books/Open Library, Server-Logs inkl. IP mit Speicherdauer nennen.
 

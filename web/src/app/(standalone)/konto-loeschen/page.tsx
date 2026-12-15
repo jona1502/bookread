@@ -4,7 +4,7 @@ import { ApiError } from "@/lib/server/api";
 import { getCurrentUser } from "@/lib/server/session";
 import { defaultLocale, locales, type Locale } from "@/lib/site-config";
 
-export const metadata = { title: "Bookstate-Konto löschen" };
+export const metadata = { title: "Bookread-Konto löschen" };
 
 /**
  * Öffentliche Lösch-URL (Google Play). Dynamisch, weil die Seite die Sitzung
@@ -49,10 +49,10 @@ export default async function DeleteAccountPage({
 
   return (
     <main className="mx-auto min-h-screen max-w-2xl px-6 py-20">
-      <h1 className="font-display text-4xl font-semibold">Bookstate-Konto löschen</h1>
+      <h1 className="font-display text-4xl font-semibold">Bookread-Konto löschen</h1>
       <div className="mt-8 space-y-5 text-lg leading-relaxed text-muted">
         <p>
-          Öffne in Bookstate <strong>Einstellungen → Kontodetails → Konto endgültig löschen</strong>, gib dein aktuelles Passwort ein und bestätige.
+          Öffne in Bookread <strong>Einstellungen → Kontodetails → Konto endgültig löschen</strong>, gib dein aktuelles Passwort ein und bestätige.
           Konto, aktive Sitzungen, gespeicherte Bücher und Notizen werden sofort dauerhaft entfernt.
         </p>
         <p>
@@ -74,7 +74,7 @@ export default async function DeleteAccountPage({
           Wenn du die App nicht mehr öffnen kannst, sende die Anfrage von deiner registrierten E-Mail-Adresse an{" "}
           <a
             className="font-semibold text-forest underline"
-            href="mailto:privacy@muhrindustries.com?subject=Bookstate%20Konto%20löschen"
+            href="mailto:privacy@muhrindustries.com?subject=Bookread%20Konto%20löschen"
           >
             privacy@muhrindustries.com
           </a>

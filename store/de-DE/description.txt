@@ -1,6 +1,6 @@
-Bookstate macht dein Bücherregal durchsuchbar: Barcode scannen, Buch speichern, Lesestatus festhalten.
+Bookread macht dein Bücherregal durchsuchbar: Barcode scannen, Buch speichern, Lesestatus festhalten.
 
-Richte die Kamera auf den ISBN-Barcode auf der Buchrückseite. Bookstate prüft die ISBN und lädt Titel, Autoren, Verlag, Erscheinungsdatum, Beschreibung und Cover aus öffentlichen Buchdatenbanken (Google Books und Open Library). Findet sich nichts, ergänzt du die Angaben einfach selbst.
+Richte die Kamera auf den ISBN-Barcode auf der Buchrückseite. Bookread prüft die ISBN und lädt Titel, Autoren, Verlag, Erscheinungsdatum, Beschreibung und Cover aus öffentlichen Buchdatenbanken (Google Books und Open Library). Findet sich nichts, ergänzt du die Angaben einfach selbst.
 
 DAS KANNST DU TUN
 • ISBN-Barcodes (EAN-13) und QR-Codes mit ISBN scannen oder die ISBN manuell eingeben
@@ -15,7 +15,7 @@ DAS KANNST DU TUN
 OHNE KONTO ODER MIT KONTO
 Du kannst sofort als Gast starten, ganz ohne Registrierung. Deine Bibliothek bleibt dann lokal auf deinem Gerät.
 
-Mit einem Konto (E-Mail und Passwort) wird deine Bibliothek auf dem Bookstate-Server gespeichert und lässt sich auf mehreren Geräten nutzen. Deine Gastbibliothek kannst du in dein Konto übernehmen. Bei doppelten ISBNs entscheidest du, welche Version erhalten bleibt.
+Mit einem Konto (E-Mail und Passwort) wird deine Bibliothek auf dem Bookread-Server gespeichert und lässt sich auf mehreren Geräten nutzen. Deine Gastbibliothek kannst du in dein Konto übernehmen. Bei doppelten ISBNs entscheidest du, welche Version erhalten bleibt.
 
 Ohne Internet kannst du deine gespeicherte Bibliothek weiterhin ansehen. Änderungen an einer Kontobibliothek und die Buchdatensuche brauchen eine Internetverbindung.
 
@@ -25,4 +25,4 @@ DATENSCHUTZ
 • Konto und alle Bücher lassen sich jederzeit direkt in der App löschen
 • Kostenlos, ohne In-App-Käufe
 
-Bookstate ist für alle, die ihre Bücher im Blick behalten wollen: die Sammlung im Regal, die Leseliste für später und die Gedanken zum letzten Kapitel.
+Bookread ist für alle, die ihre Bücher im Blick behalten wollen: die Sammlung im Regal, die Leseliste für später und die Gedanken zum letzten Kapitel.

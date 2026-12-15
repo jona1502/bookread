@@ -1,4 +1,4 @@
-# Bookstate
+# Bookread
 
 Mobile Buchbibliothek für iOS und Android: ISBN-/QR-Scan, Metadatenabruf,
 Lesestatus, Notizen und Synchronisierung über eine eigene Fastify-API.
@@ -45,9 +45,6 @@ benötigen in Version 1 eine Internetverbindung.
 Unter `web/` liegt die Produktseite als eigenständiges Next.js-Projekt mit
 eigener `node_modules`. Sie ist bewusst nicht als npm-Workspace eingebunden,
 damit Metros Modulauflösung für die Expo-App unangetastet bleibt.
-
-Die Website tritt unter dem Namen **Bookstate** auf. Die App heißt im Code
-weiterhin `Bookstate` — der Name ist bisher nur auf der Website umgestellt.
 
 `npm run dev` startet die Website auf Port `3001` mit. Einzeln geht es auch:
 

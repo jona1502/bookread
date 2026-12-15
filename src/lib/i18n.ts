@@ -7,7 +7,7 @@ import { brand } from '@/constants/brand';
 
 const resources = {
   de: { translation: {
-    appName: 'Bookstate', library: 'Bibliothek', scan: 'Scannen', settings: 'Einstellungen',
+    appName: 'Bookread', library: 'Bibliothek', scan: 'Scannen', settings: 'Einstellungen',
     signIn: 'Anmelden', signUp: 'Konto erstellen', name: 'Name', email: 'E-Mail', password: 'Passwort',
     confirmPassword: 'Passwort wiederholen', forgotPassword: 'Passwort vergessen?',
     resetPassword: 'Reset-Link senden', noAccount: 'Noch kein Konto?', haveAccount: 'Schon registriert?',
@@ -58,7 +58,7 @@ const resources = {
     deleteGuestLibrary: 'Lokale Gastbibliothek löschen', deleteGuestLibraryConfirm: 'Alle lokalen Bücher und Notizen auf diesem Gerät dauerhaft löschen?',
   } },
   en: { translation: {
-    appName: 'Bookstate', library: 'Library', scan: 'Scan', settings: 'Settings',
+    appName: 'Bookread', library: 'Library', scan: 'Scan', settings: 'Settings',
     signIn: 'Sign in', signUp: 'Create account', name: 'Name', email: 'Email', password: 'Password',
     confirmPassword: 'Repeat password', forgotPassword: 'Forgot password?', resetPassword: 'Send reset link',
     noAccount: 'No account yet?', haveAccount: 'Already registered?',

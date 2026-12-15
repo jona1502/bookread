@@ -10,7 +10,7 @@ export default async function VerifyEmailLink({ searchParams }: Props) {
   const { token = "", lang: rawLang } = await searchParams;
   const lang = rawLang && hasLocale(rawLang) ? rawLang : defaultLocale;
   const a = (await getDictionary(lang)).account;
-  const deepLink = `bookstate://auth/verify-email?token=${encodeURIComponent(token)}`;
+  const deepLink = `bookread://auth/verify-email?token=${encodeURIComponent(token)}`;
 
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center gap-6 px-6 text-center">

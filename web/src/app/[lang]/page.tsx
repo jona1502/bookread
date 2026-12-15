@@ -317,7 +317,7 @@ function FinalCta({ c }: Props) {
           {c.finalCta.body}
         </p>
         <a
-          href={waitlistHref(`Bookstate — ${siteConfig.name}`)}
+          href={waitlistHref(`Bookread — ${siteConfig.name}`)}
           className="mt-9 inline-flex items-center gap-2 rounded-full bg-paper px-7 py-4 text-sm font-semibold text-deep transition-opacity hover:opacity-90"
         >
           {c.finalCta.cta}

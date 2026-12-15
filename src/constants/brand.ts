@@ -1,6 +1,6 @@
 export const brand = {
-  name: 'Bookstate',
-  scheme: 'bookstate',
+  name: 'Bookread',
+  scheme: 'bookread',
   storage: {
     session: 'bookstate-session',
     language: 'bookstate-language',
