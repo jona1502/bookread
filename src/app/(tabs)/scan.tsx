@@ -36,8 +36,9 @@ export default function ScanScreen() {
     <View className="flex-1 bg-black/30 px-6" style={{ paddingTop: insets.top + 12, paddingBottom: Math.max(insets.bottom, 16) + 8 }}>
         <View className="flex-row items-center justify-between"><Text variant="title" tone="inverse">{t('scan')}</Text><Pressable hitSlop={10} accessibilityRole="button" accessibilityLabel={t('a11yManualEntry')} onPress={() => router.push('/book/new')} className="h-11 w-11 items-center justify-center rounded-2xl bg-white/20"><Icon name="edit-3" size={20} color="#FFFFFF" /></Pressable></View>
         {!online && <View className="mt-4"><Notice>{t('offlineAction')}</Notice></View>}
-        <View pointerEvents="box-none" className="absolute inset-0 items-center justify-center px-6">
-          <View className="h-3/4 w-full max-w-[520px] rounded-[28px] border border-white/40 bg-transparent">
+        {/* Frame sits between the header (title + 44px button) and the hint text, so they never overlap. */}
+        <View pointerEvents="box-none" className="absolute left-0 right-0 items-center px-6" style={{ top: insets.top + 76, bottom: 80 }}>
+          <View className="w-full max-w-[520px] flex-1 rounded-[28px] border border-white/40 bg-transparent">
             <View className="absolute -left-0.5 -top-0.5 h-12 w-12 rounded-tl-[28px] border-l-[3px] border-t-[3px] border-white" /><View className="absolute -right-0.5 -top-0.5 h-12 w-12 rounded-tr-[28px] border-r-[3px] border-t-[3px] border-white" />
             <View className="absolute -bottom-0.5 -left-0.5 h-12 w-12 rounded-bl-[28px] border-b-[3px] border-l-[3px] border-white" /><View className="absolute -bottom-0.5 -right-0.5 h-12 w-12 rounded-br-[28px] border-b-[3px] border-r-[3px] border-white" />
           </View>
