@@ -224,7 +224,7 @@ app.get('/v1/account/export', async (request, reply) => {
   const { format } = z.object({ format: z.enum(['json', 'csv']).default('json') }).parse(request.query);
   const books = (await prisma.book.findMany({ where: { userId: user.id }, orderBy: { createdAt: 'desc' } })).map(serializeBook);
   const date = new Date().toISOString().slice(0, 10);
-  reply.header('Content-Disposition', `attachment; filename="bookstate-export-${date}.${format}"`);
+  reply.header('Content-Disposition', `attachment; filename="bookread-export-${date}.${format}"`);
   if (format === 'csv') return reply.type('text/csv; charset=utf-8').send(booksToCsv(books));
   return { exportedAt: new Date().toISOString(), user: { name: user.name, email: user.email, createdAt: user.createdAt }, books };
 });

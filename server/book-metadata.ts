@@ -43,7 +43,7 @@ async function googleSearch(query: string, maxResults: number): Promise<Metadata
 
 async function openLibraryByIsbn(isbn13: string): Promise<MetadataBook | null> {
   const response = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn13}&jscmd=data&format=json`, {
-    headers: { 'User-Agent': 'Bookstate/1.0 (privacy@muhrindustries.com)' },
+    headers: { 'User-Agent': 'Bookread/1.0 (privacy@muhrindustries.com)' },
     signal: AbortSignal.timeout(6000),
   });
   if (!response.ok) throw new ProviderError('open_library', response.status);
