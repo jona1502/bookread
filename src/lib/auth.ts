@@ -31,11 +31,12 @@ export const authApi = {
   resendVerification(email: string) { return apiFetch<void>('/v1/auth/resend-verification', { method: 'POST', body: JSON.stringify({ email }) }, false); },
   resetPassword(token: string, password: string) { return apiFetch<void>('/v1/auth/reset-password', { method: 'POST', body: JSON.stringify({ token, password }) }, false); },
   async updateProfile(name: string, email: string, currentPassword?: string) {
-    const result = await apiFetch<{ user: ApiUser }>('/v1/account/profile', { method: 'PATCH', body: JSON.stringify({ name, email, currentPassword: currentPassword || undefined }) });
+    const result = await apiFetch<{ user: ApiUser; emailVerificationRequired?: boolean }>('/v1/account/profile', { method: 'PATCH', body: JSON.stringify({ name, email, currentPassword: currentPassword || undefined }) });
     const session = await readStoredSession(); if (!session) throw new Error('Authentication required');
-    const nextSession = { ...session, user: result.user }; await storeSession(nextSession); publish(nextSession); return result.user;
+    const nextSession = { ...session, user: result.user }; await storeSession(nextSession); publish(nextSession); return { user: result.user, emailVerificationRequired: result.emailVerificationRequired === true };
   },
   changePassword(currentPassword: string, newPassword: string) { return apiFetch<void>('/v1/account/password', { method: 'PATCH', body: JSON.stringify({ currentPassword, newPassword }) }); },
   async signOut() { try { await apiFetch<void>('/v1/auth/sign-out', { method: 'POST' }); } finally { await storeSession(null); publish(null); } },
+  async signOutEverywhere() { await apiFetch<void>('/v1/auth/sign-out-all', { method: 'POST' }); await storeSession(null); publish(null); },
   async clearLocalSession() { await storeSession(null); publish(null); },
 };

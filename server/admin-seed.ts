@@ -38,14 +38,14 @@ export async function seedAdminUser(env: AdminEnv = process.env as AdminEnv): Pr
 
   const existing = await prisma.user.findUnique({ where: { email: credentials.email } });
   if (!existing) {
-    await prisma.user.create({ data: { email: credentials.email, passwordHash: await hashPassword(credentials.password), emailVerified: true } });
+    await prisma.user.create({ data: { email: credentials.email, passwordHash: await hashPassword(credentials.password), emailVerified: true, firstVerifiedAt: new Date() } });
     return { status: 'created', email: credentials.email };
   }
   if (await verifyPassword(credentials.password, existing.passwordHash)) return { status: 'unchanged', email: credentials.email };
 
   const passwordHash = await hashPassword(credentials.password);
   await prisma.$transaction([
-    prisma.user.update({ where: { id: existing.id }, data: { passwordHash, emailVerified: true } }),
+    prisma.user.update({ where: { id: existing.id }, data: { passwordHash, emailVerified: true, firstVerifiedAt: existing.firstVerifiedAt ?? new Date() } }),
     prisma.session.deleteMany({ where: { userId: existing.id } }),
   ]);
   return { status: 'updated', email: credentials.email };

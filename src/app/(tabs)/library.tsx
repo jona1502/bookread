@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +17,7 @@ type Sort = 'newest' | 'title' | 'author';
 
 export default function LibraryScreen() {
   const { t } = useTranslation(); const router = useRouter(); const online = useOnline();
-  const { data = [], isLoading, error, refetch } = useLibrary();
+  const { data = [], isLoading, error, refetch, isRefetching } = useLibrary();
   const [query, setQuery] = useState(''); const [filter, setFilter] = useState<Filter>('all'); const [sort, setSort] = useState<Sort>('newest');
   const books = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
@@ -41,7 +41,7 @@ export default function LibraryScreen() {
         <Segmented compact wrap={false} value={sort} onChange={setSort} options={(['newest', 'title', 'author'] as Sort[]).map((value) => ({ value, label: t(value === 'title' ? 'titleSort' : value === 'author' ? 'authorSort' : 'newest') }))} />
       </ScrollView>
       {error && !data.length ? <View className="flex-1 items-center justify-center gap-4"><Text>{t('genericError')}</Text><Button title={t('retry')} onPress={() => refetch()} /></View> :
-        <FlatList data={books} keyExtractor={(book) => book.id} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerClassName={books.length ? 'gap-3 pb-6' : 'flex-grow'}
+        <FlatList data={books} keyExtractor={(book) => book.id} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { refetch(); }} tintColor={colors.primary} />} contentContainerClassName={books.length ? 'gap-3 pb-6' : 'flex-grow'}
           renderItem={({ item }) => <BookCard book={item} onPress={() => router.push({ pathname: '/book/[id]', params: { id: item.id } })} />}
           ListEmptyComponent={<View className="flex-1 items-center justify-center px-6 pb-10"><View className="mb-5 h-20 w-20 items-center justify-center rounded-[28px] bg-sage"><Icon name="book-open" size={34} color="#174B35" /></View><Text variant="title" className="text-center">{t('emptyLibrary')}</Text><Text tone="muted" className="mb-5 mt-2 text-center">{t('emptyLibraryHint')}</Text><Button className="w-full" title={t('scan')} onPress={() => router.push('/(tabs)/scan')} /></View>} />}
     </View>

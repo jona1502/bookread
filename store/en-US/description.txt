@@ -1,0 +1,25 @@
+Bookstate makes your bookshelf searchable.
+
+Scan the barcode on the back of a book, let Bookstate look up the details, and keep track of what you have read, what you are reading, and what is still waiting on the shelf. Your notes stay right with each book.
+
+• Scan ISBN barcodes (EAN-13) and QR codes that contain an ISBN
+• Book details are filled in automatically from Google Books and Open Library: title, authors, publisher, publication date, language, description and cover when available
+• If nothing is found, add or correct the details yourself
+• Set a reading status for each book: Unread, Reading, Read or Paused
+• Write notes that stay with the book
+• Search your library by title, author or ISBN
+• Filter by reading status and sort by newest, title or author
+• Use the app in English or German
+
+Start without an account
+Choose guest mode and start scanning right away. Your library is stored only on your device, and your saved books and notes are available offline.
+
+Sync with an account
+Create an account with your email address and password to back up your library and use it on multiple devices. If you already built a library as a guest, you can move it into your account. Bookstate shows possible ISBN conflicts first, so you decide which version to keep. When you are offline, you can still browse your saved library. Changes to an account library need an internet connection.
+
+Your privacy
+Bookstate has no ads and no tracking. You can delete your account and your cloud library at any time, right in the app.
+
+Bookstate is free to use, with no in-app purchases.
+
+Scan your first book and see your shelf come together.

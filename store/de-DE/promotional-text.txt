@@ -1,0 +1,1 @@
+Scanne den ISBN-Barcode, ergänze Buchdaten automatisch und behalte den Überblick, was du liest. Ohne Konto im Gastmodus starten, ohne Werbung und ohne Tracking.

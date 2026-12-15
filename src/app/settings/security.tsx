@@ -24,6 +24,17 @@ export default function SecuritySettingsScreen() {
     } finally { setBusy(false); }
   };
 
+  const signOutEverywhere = () => {
+    if (!online) return Alert.alert(t('offlineAction'));
+    Alert.alert(t('signOutEverywhere'), t('signOutEverywhereConfirm'), [
+      { text: t('cancel'), style: 'cancel' },
+      { text: t('signOutEverywhere'), style: 'destructive', onPress: async () => {
+        setBusy(true);
+        try { await authApi.signOutEverywhere(); } catch (error) { Alert.alert(error instanceof Error ? error.message : t('genericError')); } finally { setBusy(false); }
+      } },
+    ]);
+  };
+
   return <Screen scroll>
     {!online && <Notice>{t('offlineReadOnly')}</Notice>}
     <View>
@@ -32,5 +43,6 @@ export default function SecuritySettingsScreen() {
     <Field label={t('newPassword')} value={newPassword} onChangeText={setNewPassword} secureTextEntry autoComplete="new-password" />
     <Field label={t('confirmNewPassword')} value={confirmation} onChangeText={setConfirmation} secureTextEntry autoComplete="new-password" />
     <Button title={t('changePassword')} onPress={savePassword} loading={busy} disabled={!online} />
+    <Button title={t('signOutEverywhere')} onPress={signOutEverywhere} disabled={!online || busy} />
   </Screen>;
 }

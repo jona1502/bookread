@@ -1,0 +1,1 @@
+library,reading,tracker,catalog,barcode,shelf,collection,notes,reader,list,status,QR,search,private

@@ -1,0 +1,1 @@
+Scan a barcode, fill in the book details, and track what you are reading. Start as a guest with no account, or sign in to sync your library across devices.

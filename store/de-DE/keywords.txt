@@ -1,1 +1,1 @@
-Bücher,Bibliothek,ISBN,Barcode,Leseliste,Notizen,Bücherregal
+isbn,barcode,lesen,regal,buchverwaltung,bücherregal,lesestatus,gelesen,katalog,sammlung,autor,qr

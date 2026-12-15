@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Content } from "@/content/de";
 import { BookstateMark } from "@/components/icons";
+import { AuthNav } from "@/components/auth-nav";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { localePath, siteConfig, type Locale } from "@/lib/site-config";
 
@@ -33,6 +34,7 @@ export function SiteHeader({ c, lang }: ChromeProps) {
         </nav>
 
         <div className="flex items-center gap-2.5">
+          <AuthNav a={c.account.nav} lang={lang} />
           <LanguageSwitcher current={lang} label={c.nav.switchLabel} />
           <Link
             href={localePath(lang, "#funktionen")}

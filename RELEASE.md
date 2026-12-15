@@ -34,6 +34,10 @@ docker compose -f docker-compose.production.yml up -d postgres api web nginx
 
 `NEXT_PUBLIC_SITE_URL` und `NEXT_PUBLIC_WAITLIST_EMAIL` werden beim Build der Website eingebacken (Build-Argumente, Standardwerte in `docker-compose.production.yml`); nach einer Änderung `web` neu bauen.
 
+`API_URL` (Server-seitig, nur zur Laufzeit gelesen) zeigt für die Website auf die API; im Compose-Setup `http://api:3000` (in `docker-compose.production.yml` gesetzt, `web` hängt von `api` ab). Lokal steht der Wert in `web/.env.example` (`http://localhost:3000`).
+
+Angemeldeter Webbereich: Das Sitzungs-Token liegt im httpOnly-Cookie `bs_session` (secure in Produktion, SameSite=Lax, Pfad `/`, 7 Tage). Neue Routen: `/{de,en}/anmelden`, `/registrieren`, `/passwort-vergessen`, geschützt `/{de,en}/bibliothek` und `/{de,en}/konto` (ohne Cookie Weiterleitung zur Anmeldung), `/api/session` (Sitzungsstatus für die Kopfzeile) sowie die Mail-Links `/auth/verify-email` und `/auth/reset-password`, die jetzt im Browser funktionieren. Die Sign-in-Anfrage sendet `client: "web"`; die API muss das akzeptieren. nginx reicht `Host` und `X-Real-IP` bereits durch, daher ist keine `serverActions.allowedOrigins`-Konfiguration nötig.
+
 Danach `/health/live`, `/health/ready`, Website, Verifikationsmail, Resetmail, Deep-Link-Fallback und Kontolöschung prüfen.
 
 ## Mobile Release
@@ -48,3 +52,11 @@ npx eas-cli submit --platform ios --profile production
 ```
 
 Die erste Android-Version wird manuell als AAB in den internen Track hochgeladen; danach Closed Test beziehungsweise Production Access durchführen. Storetexte liegen unter `store/de-DE`.
+
+## Sentry (Crash-Reporting)
+
+- Sentry-Projekt anlegen, EU-Region empfohlen (de.sentry.io, DSGVO).
+- EAS-Umgebungsvariablen setzen: `EXPO_PUBLIC_SENTRY_DSN`, `SENTRY_AUTH_TOKEN` (Secret), `SENTRY_ORG`, `SENTRY_PROJECT`. Das Config-Plugin liest Organisation und Projekt aus `SENTRY_ORG`/`SENTRY_PROJECT`; für die EU-Region zusätzlich `SENTRY_URL=https://de.sentry.io/`.
+- Ohne `EXPO_PUBLIC_SENTRY_DSN` ist Sentry inaktiv. Ohne `SENTRY_AUTH_TOKEN` schlägt der Source-Map-Upload fehl; lokal/CI dann `SENTRY_DISABLE_AUTO_UPLOAD=true` setzen.
+- Sentry meldet nur in Release-Builds (`enabled: !__DEV__`).
+- Die Datenschutzerklärung muss Sentry (Functional Software Inc.) als Auftragsverarbeiter nennen; AVV/DPA mit Sentry abschließen.

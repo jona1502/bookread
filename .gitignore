@@ -48,3 +48,10 @@ example
 
 # local agent worktrees
 /.claude/
+
+# Sentry
+.sentryclirc
+sentry.properties
+
+# Regenerable raw captures for store screenshots
+/store/screenshots/raw/
