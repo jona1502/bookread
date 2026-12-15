@@ -38,11 +38,17 @@ export async function signIn(
   if (fieldErrors.email || fieldErrors.password) return { fieldErrors, email };
 
   try {
-    const { sessionToken } = await apiFetch<{ sessionToken: string }>(
+    const { sessionToken, expiresAt } = await apiFetch<{
+      sessionToken: string;
+      expiresAt?: string;
+    }>(
       "/v1/auth/sign-in",
       { body: { email, password, client: "web" }, auth: false },
     );
-    await setSessionCookie(sessionToken);
+    await setSessionCookie(
+      sessionToken,
+      expiresAt ? new Date(expiresAt) : undefined,
+    );
   } catch (error) {
     const needsVerification =
       (error as { code?: string }).code === "EMAIL_NOT_VERIFIED";
