@@ -47,11 +47,9 @@ export async function apiFetchRaw(
     if (token) reqHeaders.Authorization = `Bearer ${token}`;
   }
 
-  // nginx setzt X-Real-IP / X-Forwarded-For auf die echte Client-IP.
-  const incoming = await headers();
-  const ip =
-    incoming.get("x-real-ip") ??
-    incoming.get("x-forwarded-for")?.split(",")[0]?.trim();
+  // nginx überschreibt X-Real-IP mit der echten Client-IP. X-Forwarded-For
+  // wird bewusst nicht gelesen: ein angehängter Eintrag wäre fälschbar.
+  const ip = (await headers()).get("x-real-ip")?.trim();
   if (ip) reqHeaders["X-Forwarded-For"] = ip;
 
   try {
