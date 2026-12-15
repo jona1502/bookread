@@ -1,4 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { randomUUID } from 'expo-crypto';
+import { alreadyExistsError } from './errors';
 import type { BookDraft, LibraryBook, ReadingStatus } from './types';
 
 const key = 'bookstate-guest-books';
@@ -19,8 +21,8 @@ export async function findGuestBookByIsbn(isbn13: string): Promise<LibraryBook |
 
 export async function createGuestBook(draft: BookDraft, status: ReadingStatus, notes: string): Promise<LibraryBook> {
   const now = new Date().toISOString();
-  const book: LibraryBook = { ...draft, id: crypto.randomUUID(), userId: 'guest', status, notes, createdAt: now, updatedAt: now };
-  const books = await read(); if (books.some((item) => item.isbn13 === book.isbn13)) throw new Error('Book already exists'); await write([book, ...books]);
+  const book: LibraryBook = { ...draft, id: randomUUID(), userId: 'guest', status, notes, createdAt: now, updatedAt: now };
+  const books = await read(); if (books.some((item) => item.isbn13 === book.isbn13)) throw alreadyExistsError(); await write([book, ...books]);
   return book;
 }
 
