@@ -5,10 +5,10 @@ import { Text } from '@/components/nativewindui/text';
 import { Button as GluestackButton } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 
-type ScreenProps = PropsWithChildren<{ scroll?: boolean; safeTop?: boolean; className?: string }>;
+type ScreenProps = PropsWithChildren<{ scroll?: boolean; safeTop?: boolean; tab?: boolean; className?: string }>;
 
-export function Screen({ children, scroll = false, safeTop = false, className }: ScreenProps) {
-  const edges = safeTop ? (['top', 'bottom', 'left', 'right'] as const) : (['bottom', 'left', 'right'] as const);
+export function Screen({ children, scroll = false, safeTop = false, tab = false, className }: ScreenProps) {
+  const edges = [...(safeTop ? ['top' as const] : []), ...(tab ? [] : ['bottom' as const]), 'left' as const, 'right' as const];
   if (scroll) {
     return <SafeAreaView className={cn('flex-1 bg-canvas', className)} edges={edges}>
       <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentInsetAdjustmentBehavior="automatic"
