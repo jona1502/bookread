@@ -20,6 +20,7 @@ export function BookEditor({ initial, initialStatus = 'unread', initialNotes = '
   const { t } = useTranslation(); const [draft, setDraft] = useState(initial); const [authors, setAuthors] = useState(initial.authors.join(', '));
   const [status, setStatus] = useState<ReadingStatus>(initialStatus); const [notes, setNotes] = useState(initialNotes);
   const [more, setMore] = useState(Boolean(initial.description || initial.coverUrl));
+  const [failedCover, setFailedCover] = useState<string | null>(null);
   const change = (key: keyof BookDraft, value: string) => setDraft((current) => ({ ...current, [key]: value }));
   const language = (draft.language || '').trim().toLowerCase();
   const languageName = language ? t(`langNames.${language.split('-')[0]}`, { defaultValue: '' }) : '';
@@ -29,7 +30,7 @@ export function BookEditor({ initial, initialStatus = 'unread', initialNotes = '
   const mark = initials(draft.title);
   return <View className="gap-5">
     <View className="flex-row items-center gap-4">
-      {draft.coverUrl ? <Image source={{ uri: draft.coverUrl }} className="h-[132px] w-[90px] rounded-xl bg-sage" resizeMode="cover" accessibilityIgnoresInvertColors />
+      {draft.coverUrl && failedCover !== draft.coverUrl ? <Image source={{ uri: draft.coverUrl }} className="h-[132px] w-[90px] rounded-xl bg-sage" resizeMode="cover" accessible={false} accessibilityIgnoresInvertColors onError={() => setFailedCover(draft.coverUrl!)} />
         : <View className="h-[132px] w-[90px] items-center justify-center gap-1 rounded-xl border border-forest/10 bg-sage">
           <Icon name="book" size={26} color={colors.primary} />{mark ? <Text variant="label" tone="brand">{mark}</Text> : null}</View>}
       <View className="min-w-0 flex-1 gap-1">

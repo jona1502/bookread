@@ -1,4 +1,5 @@
-import { Alert, ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { notify } from '@/lib/dialog';
 import { errorText } from '@/lib/errors';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
@@ -21,7 +22,7 @@ export default function NewBookScreen() {
   const draft = lookup.data?.book ?? manual;
   const save = async (book: BookDraft, status: ReadingStatus, notes: string) => {
     try { const saved = await create.mutateAsync({ draft: book, status, notes }); router.replace({ pathname: '/book/[id]', params: { id: saved.id } }); }
-    catch (error) { Alert.alert(t('genericError'), errorText(error, t)); }
+    catch (error) { notify(t('errorTitle'), errorText(error, t)); }
   };
   return <Screen scroll><Stack.Screen options={{ title: t('newBook') }} />
     {lookup.isLoading ? <View style={styles.loading}><ActivityIndicator color={colors.primary} /><Text>{t('lookup')}</Text></View> : null}
@@ -31,7 +32,7 @@ export default function NewBookScreen() {
     </View>}
     {!lookup.isError && lookup.data?.found === false && <Notice>{t('noMetadata')}</Notice>}
     {!online && user && <Notice danger>{t('offlineAction')}</Notice>}
-    {!lookup.isLoading && <BookEditor initial={draft} onSave={save} loading={create.isPending} disabled={Boolean(user && !online)} />}
+    {!lookup.isLoading && <BookEditor key={lookup.data ? `found-${lookup.dataUpdatedAt}` : 'manual'} initial={draft} onSave={save} loading={create.isPending} disabled={Boolean(user && !online)} />}
   </Screen>;
 }
 
