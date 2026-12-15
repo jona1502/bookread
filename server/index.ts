@@ -197,7 +197,7 @@ app.post('/v1/books/lookup', { config: { rateLimit: { max: 30, timeWindow: '15 m
   if (cached && Date.now() - cached.fetchedAt.getTime() < cacheTtlMs(cached.payload)) return cached.payload;
   const result = await lookupMetadataByIsbn(isbn13, request.log);
   const found = result.status === 'found';
-  const payload = { found, book: found ? result.book : { isbn13, title: '', authors: [], source: 'manual' } };
+  const payload = { found, ...(found && result.partial ? { partial: true } : {}), book: found ? result.book : { isbn13, title: '', authors: [], source: 'manual' } };
   if (result.status !== 'error') await prisma.bookMetadataCache.upsert({ where: { isbn13 }, update: { payload, fetchedAt: new Date() }, create: { isbn13, payload } });
   return payload;
 });
