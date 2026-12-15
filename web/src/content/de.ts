@@ -385,7 +385,7 @@ export const de = {
           title: "11. Speicherdauer und Löschung",
           bullets: [
             "Kontodaten, Bücher und Notizen: bis zur Löschung deines Kontos.",
-            "Konto löschen: in der App unter Einstellungen → Kontodetails → Konto endgültig löschen oder im Browser im Web-Konto unter /de/konto. Konto, Sitzungen, Bücher und Notizen werden sofort aus der Datenbank gelöscht. Alternativ per E-Mail an privacy@muhrindustries.com von deiner registrierten Adresse; siehe auch die Seite /konto-loeschen.",
+            "Konto löschen: in der App unter Einstellungen → Kontodetails → Konto endgültig löschen oder im Browser im Web-Konto unter /de/konto, jeweils nach Eingabe deines aktuellen Passworts. Konto, Sitzungen, Bücher und Notizen werden sofort aus der Datenbank gelöscht. Alternativ per E-Mail an privacy@muhrindustries.com von deiner registrierten Adresse; siehe auch die Seite /konto-loeschen.",
             "Sitzungen: laufen in der App standardmäßig nach 30 Tagen ab, im Web-Konto standardmäßig nach 7 Tagen (jeweils konfigurierbar), das Cookie bs_session höchstens nach 7 Tagen; Sitzungen werden bei Abmeldung, Passwortänderung bzw. -zurücksetzung gelöscht; abgelaufene Sitzungen werden alle 6 Stunden entfernt.",
             "Token zur E-Mail-Bestätigung: 24 Stunden gültig. Token zum Zurücksetzen des Passworts: 1 Stunde gültig. Abgelaufene oder benutzte Tokens werden alle 6 Stunden gelöscht.",
             "Nicht bestätigte Konten werden nach 7 Tagen automatisch gelöscht.",

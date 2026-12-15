@@ -52,7 +52,7 @@ export default async function DeleteAccountPage({
       <h1 className="font-display text-4xl font-semibold">Bookstate-Konto löschen</h1>
       <div className="mt-8 space-y-5 text-lg leading-relaxed text-muted">
         <p>
-          Öffne in Bookstate <strong>Einstellungen → Kontodetails → Konto endgültig löschen</strong>.
+          Öffne in Bookstate <strong>Einstellungen → Kontodetails → Konto endgültig löschen</strong>, gib dein aktuelles Passwort ein und bestätige.
           Konto, aktive Sitzungen, gespeicherte Bücher und Notizen werden sofort dauerhaft entfernt.
         </p>
         <p>

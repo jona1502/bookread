@@ -380,7 +380,7 @@ export const en: Content = {
           title: "11. Storage period and deletion",
           bullets: [
             "Account data, books and notes: until you delete your account.",
-            "Deleting the account: in the app under Settings → Account details → Delete account permanently, or in the browser in the web account at /de/konto. Account, sessions, books and notes are deleted from the database immediately. Alternatively by email to privacy@muhrindustries.com from your registered address; see also the page /konto-loeschen.",
+            "Deleting the account: in the app under Settings → Account details → Delete account permanently, or in the browser in the web account at /de/konto, in each case after entering your current password. Account, sessions, books and notes are deleted from the database immediately. Alternatively by email to privacy@muhrindustries.com from your registered address; see also the page /konto-loeschen.",
             "Sessions: expire by default after 30 days in the app and after 7 days in the web account (both configurable), the bs_session cookie after 7 days at most; sessions are deleted on sign-out and on password change or reset; expired sessions are removed every 6 hours.",
             "Email verification token: valid for 24 hours. Password reset token: valid for 1 hour. Expired or used tokens are deleted every 6 hours.",
             "Unverified accounts are deleted automatically after 7 days.",
