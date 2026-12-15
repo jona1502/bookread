@@ -1,25 +1,25 @@
 {
   "expo": {
-    "name": "Bookstate",
+    "name": "Bookread",
     "slug": "bookstate",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "bookstate",
+    "scheme": "bookread",
     "userInterfaceStyle": "light",
     "locales": {
       "de": "./locales/de.json",
       "en": "./locales/en.json"
     },
     "ios": {
-      "icon": "./assets/bookstate.icon",
-      "bundleIdentifier": "com.muhrindustries.bookstate",
+      "icon": "./assets/bookread.icon",
+      "bundleIdentifier": "com.muhrindustries.bookread",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleAllowMixedLocalizations": true
       },
       "associatedDomains": [
-        "applinks:bookstate.muhrindustries.com"
+        "applinks:bookread.muhrindustries.com"
       ]
     },
     "android": {
@@ -30,7 +30,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.muhrindustries.bookstate",
+      "package": "com.muhrindustries.bookread",
       "intentFilters": [
         {
           "action": "VIEW",
@@ -38,7 +38,7 @@
           "data": [
             {
               "scheme": "https",
-              "host": "bookstate.muhrindustries.com",
+              "host": "bookread.muhrindustries.com",
               "pathPrefix": "/auth"
             }
           ],
@@ -61,7 +61,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Bookstate verwendet die Kamera, um ISBN-Barcodes deiner Bücher zu scannen. Bilder werden nicht gespeichert.",
+          "cameraPermission": "Bookread verwendet die Kamera, um ISBN-Barcodes deiner Bücher zu scannen. Bilder werden nicht gespeichert.",
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
         }
