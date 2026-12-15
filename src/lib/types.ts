@@ -10,7 +10,7 @@ export type BookDraft = {
   language?: string | null;
   description?: string | null;
   coverUrl?: string | null;
-  source?: 'google_books' | 'open_library' | 'manual';
+  source?: 'google_books' | 'open_library' | 'dnb' | 'manual';
 };
 
 export type LibraryBook = BookDraft & {
