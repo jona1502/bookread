@@ -78,10 +78,24 @@ describe('metadata lookup', () => {
     expect(await lookupMetadataByIsbn(ISBN)).toEqual({ status: 'found', book });
     expect(dnbByIsbn).toHaveBeenCalledWith(ISBN);
   });
-  it('does not call DNB when an earlier provider found the book', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json({ items: [vol('Match', [['ISBN_13', ISBN]])] })));
+  it('does not call further providers when the first hit is complete', async () => {
+    const info = { ...vol('Match', [['ISBN_13', ISBN]]).volumeInfo, publisher: 'P', publishedDate: '2020', description: 'D', imageLinks: { thumbnail: 'http://img' } };
+    const fetch = vi.fn(async () => json({ items: [{ volumeInfo: info }] }));
+    vi.stubGlobal('fetch', fetch);
     await lookupMetadataByIsbn(ISBN);
+    expect(fetch).toHaveBeenCalledTimes(1);
     expect(dnbByIsbn).not.toHaveBeenCalled();
+  });
+  it('fills fields missing from the first hit from later providers', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (u: any) => String(u).includes('openlibrary') ? json({ docs: [] }) : json({ items: [vol('Google title', [['ISBN_13', ISBN]])] })));
+    vi.mocked(dnbByIsbn).mockResolvedValue({ isbn13: ISBN, title: 'DNB title', authors: ['B'], publisher: 'Cornelsen', publishedDate: '2023', language: 'de', description: null, coverUrl: null, source: 'dnb' });
+    const result = await lookupMetadataByIsbn(ISBN);
+    expect(result).toMatchObject({ status: 'found', book: { title: 'Google title', authors: ['A'], publisher: 'Cornelsen', publishedDate: '2023', source: 'google_books' } });
+  });
+  it('keeps the first hit when a provider used only for filling fails', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (u: any) => String(u).includes('openlibrary') ? new Response('', { status: 503 }) : json({ items: [vol('Google title', [['ISBN_13', ISBN]])] })));
+    vi.mocked(dnbByIsbn).mockResolvedValue(null);
+    expect(await lookupMetadataByIsbn(ISBN, { warn: vi.fn() })).toMatchObject({ status: 'found', book: { title: 'Google title' } });
   });
   it('reports error when DNB fails and nothing else found', async () => {
     vi.stubGlobal('fetch', vi.fn(async (u: any) => String(u).includes('openlibrary') ? json({ docs: [] }) : json({ items: [] })));

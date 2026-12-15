@@ -115,29 +115,34 @@ export type MetadataLookup =
 type Warn = { warn: (obj: object, msg: string) => void };
 
 /** Distinguishes a genuine "not found" from provider failures so callers do not cache failures. */
+const providers: { name: MetadataBook['source']; lookup: (isbn13: string) => Promise<MetadataBook | null> }[] = [
+  { name: 'google_books', lookup: googleByIsbn },
+  { name: 'open_library', lookup: openLibraryByIsbn },
+  { name: 'dnb', lookup: dnbByIsbn },
+];
+/** Optional fields a later provider may fill in when the first hit lacks them (e.g. Google often has no publisher for school books). */
+const fillable = ['publisher', 'publishedDate', 'language', 'coverUrl', 'description'] as const;
+const missing = (book: MetadataBook) => fillable.filter((key) => !book[key]);
+
 export async function lookupMetadataByIsbn(isbn13: string, logger?: Warn): Promise<MetadataLookup> {
   let failed = false;
-  try {
-    const google = await googleByIsbn(isbn13);
-    if (google) return { status: 'found', book: google };
-  } catch (error) {
-    failed = true;
-    logger?.warn({ err: error, provider: 'google_books', status: (error as ProviderError).status }, 'Google Books lookup failed; falling back to Open Library');
+  let book: MetadataBook | null = null;
+  for (const provider of providers) {
+    if (book && !missing(book).length) break;
+    try {
+      const hit = await provider.lookup(isbn13);
+      if (!hit) continue;
+      if (!book) { book = hit; continue; }
+      // The first hit stays the source; later providers only fill gaps.
+      const merged: MetadataBook = { ...book };
+      for (const key of missing(book)) if (hit[key]) merged[key] = hit[key];
+      book = merged;
+    } catch (error) {
+      if (!book) failed = true;
+      logger?.warn({ err: error, provider: provider.name, status: (error as ProviderError).status }, `${provider.name} lookup failed`);
+    }
   }
-  try {
-    const book = await openLibraryByIsbn(isbn13);
-    if (book) return { status: 'found', book };
-  } catch (error) {
-    failed = true;
-    logger?.warn({ err: error, provider: 'open_library', status: (error as ProviderError).status }, 'Open Library lookup failed');
-  }
-  try {
-    const book = await dnbByIsbn(isbn13);
-    if (book) return { status: 'found', book };
-  } catch (error) {
-    failed = true;
-    logger?.warn({ err: error, provider: 'dnb', status: (error as ProviderError).status }, 'DNB lookup failed');
-  }
+  if (book) return { status: 'found', book };
   return failed ? { status: 'error' } : { status: 'not_found' };
 }
 
