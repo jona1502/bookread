@@ -27,7 +27,7 @@ const emailSchema = z.string().email().transform((value) => value.trim().toLower
 const credentialsSchema = z.object({ email: emailSchema, password: z.string().min(8).max(128) });
 const signUpSchema = credentialsSchema.extend({ name: z.string().trim().min(1).max(100) });
 const statusSchema = z.enum(['unread', 'reading', 'read', 'paused']);
-const sourceSchema = z.enum(['google_books', 'open_library', 'manual']);
+const sourceSchema = z.enum(['google_books', 'open_library', 'dnb', 'manual']);
 const bookSchema = z.object({
   isbn13: z.string().regex(/^97[89]\d{10}$/), isbn10: z.string().nullable().optional(), title: z.string().trim().min(1).max(500),
   authors: z.array(z.string().trim().min(1)).max(30).default([]), publisher: z.string().trim().max(300).nullable().optional(),

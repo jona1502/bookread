@@ -21,7 +21,7 @@ export const readingStatus = {
   unread: 'UNREAD', reading: 'READING', read: 'READ', paused: 'PAUSED',
 } as const;
 export const metadataSource = {
-  google_books: 'GOOGLE_BOOKS', open_library: 'OPEN_LIBRARY', manual: 'MANUAL',
+  google_books: 'GOOGLE_BOOKS', open_library: 'OPEN_LIBRARY', dnb: 'DNB', manual: 'MANUAL',
 } as const;
 
 export function serializeBook(book: {

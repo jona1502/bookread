@@ -20,6 +20,7 @@ enum ReadingStatus {
 enum MetadataSource {
   GOOGLE_BOOKS
   OPEN_LIBRARY
+  DNB
   MANUAL
 }
 
