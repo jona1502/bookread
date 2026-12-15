@@ -102,6 +102,27 @@ describe('dnbByIsbn', () => {
     stub(wrap([record('hrsg. von Klaus Peter')]));
     expect((await dnbByIsbn('9783464121146'))?.authors).toEqual([]);
   });
+  it('parses 245 $c author statements', async () => {
+    const record = (statement: string) => `<record xmlns="http://www.loc.gov/MARC21/slim" type="Bibliographic">
+    <datafield tag="020" ind1=" " ind2=" "><subfield code="a">9783464121146</subfield></datafield>
+    <datafield tag="245" ind1="1" ind2="0"><subfield code="a">T</subfield><subfield code="c">${statement}</subfield></datafield>
+  </record>`;
+    const authors = async (statement: string) => { stub(wrap([record(statement)])); return (await dnbByIsbn('9783464121146'))?.authors; };
+    expect(await authors('J. K. Rowling')).toEqual(['J. K. Rowling']);
+    expect(await authors('Dr. Hans Müller')).toEqual(['Dr. Hans Müller']);
+    expect(await authors('Alexander von Humboldt')).toEqual(['Alexander von Humboldt']);
+    expect(await authors('Übers. Anna Müller')).toEqual([]);
+    expect(await authors('Georg Büchner. Bearb. von Klaus Peter')).toEqual(['Georg Büchner']);
+    expect(await authors('Anna A und Bernd B')).toEqual(['Anna A', 'Bernd B']);
+  });
+  it('returns null when no record contains the scanned ISBN', async () => {
+    stub(wrap([other]));
+    expect(await dnbByIsbn('9783442267743')).toBeNull();
+  });
+  it('matches records that only list an ISBN-10', async () => {
+    stub(wrap([got.replace('<subfield code="a">9783442267743</subfield>', '<subfield code="a">3-442-26774-9</subfield>')]));
+    expect((await dnbByIsbn('9783442267743'))?.isbn13).toBe('9783442267743');
+  });
   it('maps unknown languages to null', async () => {
     stub(wrap([got.replace('<subfield code="a">ger</subfield>', '<subfield code="a">fre</subfield>')]));
     expect((await dnbByIsbn('9783442267743'))?.language).toBeNull();

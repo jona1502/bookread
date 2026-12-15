@@ -25,11 +25,22 @@ export function Button({ title, onPress, disabled, variant = 'primary', loading,
   return <GluestackButton title={title} onPress={onPress} disabled={disabled} loading={loading} action={action} className={className} />;
 }
 
-export function Field({ label, multiline, className, ...props }: TextInputProps & { label: string; className?: string }) {
+// `grow`: a single-value field (no line breaks) whose box grows with long values instead of overflowing.
+// Font size is set without Tailwind's line-height: on iOS a lineHeight on TextInput shifts the text out of the box.
+export function Field({ label, multiline, grow, inline, className, ...props }: TextInputProps & { label: string; className?: string; grow?: boolean; inline?: boolean }) {
+  const wraps = multiline || grow;
+  // `inline`: label left, borderless value right; meant for rows inside a grouped card.
+  if (inline) {
+    return <View className={cn('min-h-[52px] flex-row items-start px-4', className)}>
+      <Text variant="body" tone="muted" className="w-[104px] shrink-0 pt-[14px]" numberOfLines={2}>{label}</Text>
+      <TextInput {...props} accessibilityLabel={label} multiline={wraps} scrollEnabled={wraps ? false : undefined} submitBehavior={grow ? 'blurAndSubmit' : undefined} placeholderTextColor="#89938C"
+        className={cn('min-w-0 flex-1 py-[14px] text-[16px] text-ink', multiline && 'min-h-[96px]')} textAlignVertical="top" />
+    </View>;
+  }
   return <View className={cn('gap-2', className)}><Text variant="label" className="ml-1">{label}</Text>
-    <TextInput {...props} multiline={multiline} placeholderTextColor="#89938C"
-      className={cn('min-h-[54px] rounded-2xl border border-line bg-paper px-4 text-base text-ink', multiline && 'min-h-[124px] py-4')}
-      textAlignVertical={multiline ? 'top' : 'center'} />
+    <TextInput {...props} multiline={wraps} scrollEnabled={wraps ? false : undefined} submitBehavior={grow ? 'blurAndSubmit' : undefined} placeholderTextColor="#89938C"
+      className={cn('min-h-[54px] rounded-2xl border border-line bg-paper px-4 text-[16px] text-ink', wraps && 'pb-[15px] pt-[15px]', multiline && 'min-h-[124px]')}
+      textAlignVertical={wraps ? 'top' : 'center'} />
   </View>;
 }
 

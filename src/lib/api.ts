@@ -17,6 +17,7 @@ export type ApiUser = { id: string; name: string; email: string };
 export type ApiSession = { sessionToken: string; user: ApiUser };
 
 let unauthorizedHandler: (() => void) | null = null;
+let clearingSession = false;
 export function setUnauthorizedHandler(handler: () => void): void { unauthorizedHandler = handler; }
 
 export async function readStoredSession(): Promise<ApiSession | null> {
@@ -52,7 +53,8 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}, authenti
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   let response: Response;
   try {
-    response = await fetch(`${apiUrl}${path}`, { ...init, signal: controller.signal, headers: { Accept: 'application/json', ...(init.body ? { 'Content-Type': 'application/json' } : {}), ...(session ? { Authorization: `Bearer ${session.sessionToken}` } : {}), ...init.headers } });
+    const extraHeaders = Object.fromEntries(new Headers(init.headers).entries());
+    response = await fetch(`${apiUrl}${path}`, { ...init, signal: controller.signal, headers: { Accept: 'application/json', ...(init.body ? { 'Content-Type': 'application/json' } : {}), ...(session ? { Authorization: `Bearer ${session.sessionToken}` } : {}), ...extraHeaders } });
   } catch (error) {
     if (controller.signal.aborted) throw new ApiError(0, 'TIMEOUT', 'Request timed out');
     throw new ApiError(0, 'NETWORK_ERROR', error instanceof Error ? error.message : 'Network error');
@@ -60,11 +62,14 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}, authenti
   if (!response.ok) {
     const error = await response.json().catch(() => ({ code: 'REQUEST_FAILED', message: response.statusText }));
     if (authenticated && response.status === 401 && ['UNAUTHORIZED', 'SESSION_EXPIRED'].includes(error.code)) {
-      await storeSession(null);
-      unauthorizedHandler?.();
+      if (!clearingSession) {
+        clearingSession = true;
+        try { await storeSession(null); unauthorizedHandler?.(); } finally { clearingSession = false; }
+      }
     }
     throw new ApiError(response.status, error.code || 'REQUEST_FAILED', error.message || response.statusText);
   }
   if (response.status === 204) return undefined as T;
-  return response.json() as Promise<T>;
+  try { return await response.json() as T; }
+  catch { throw new ApiError(response.status, 'INVALID_RESPONSE', 'Invalid response from server'); }
 }

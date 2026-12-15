@@ -1,4 +1,5 @@
-import { Alert, ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { confirm, notify } from '@/lib/dialog';
 import { errorText } from '@/lib/errors';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -14,14 +15,15 @@ export default function BookDetailScreen() {
   const { id, existing } = useLocalSearchParams<{ id: string; existing?: string }>(); const { t } = useTranslation();
   const router = useRouter(); const online = useOnline(); const { user } = useAuth(); const bookQuery = useBook(id); const update = useUpdateBook(); const remove = useDeleteBook();
   const save = async (draft: BookDraft, status: ReadingStatus, notes: string) => {
-    if (user && !online) return Alert.alert(t('offlineAction'));
+    if (user && !online) return notify(t('offlineAction'));
     try { await update.mutateAsync({ id, draft, status, notes }); router.back(); }
-    catch (error) { Alert.alert(t('genericError'), errorText(error, t)); }
+    catch (error) { notify(t('errorTitle'), errorText(error, t)); }
   };
-  const confirmDelete = () => Alert.alert(t('delete'), t('deleteConfirm'), [{ text: t('cancel'), style: 'cancel' }, { text: t('delete'), style: 'destructive', onPress: async () => {
-    if (user && !online) return Alert.alert(t('offlineAction'));
-    try { await remove.mutateAsync(id); router.replace('/(tabs)/library'); } catch { Alert.alert(t('genericError')); }
-  } }]);
+  const confirmDelete = async () => {
+    if (!await confirm({ title: t('delete'), message: t('deleteConfirm'), confirmText: t('delete'), cancelText: t('cancel'), destructive: true })) return;
+    if (user && !online) return notify(t('offlineAction'));
+    try { await remove.mutateAsync(id); router.replace('/(tabs)/library'); } catch (error) { notify(t('errorTitle'), errorText(error, t)); }
+  };
   if (bookQuery.isLoading) return <View style={styles.center}><ActivityIndicator size="large" color={colors.primary} /></View>;
   if (!bookQuery.data) return <View style={styles.center}><Text>{t('bookNotFound')}</Text></View>;
   const book = bookQuery.data;

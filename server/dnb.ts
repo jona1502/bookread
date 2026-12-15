@@ -1,3 +1,4 @@
+import { isbn10To13 } from './isbn';
 import type { MetadataBook } from './book-metadata';
 
 const SRU_URL = 'https://services.dnb.de/sru/dnb';
@@ -64,8 +65,37 @@ function personName(raw: string): string {
   return first ? `${first} ${last}` : last;
 }
 
+const ABBREVIATIONS = new Set(['dr', 'prof', 'med', 'jur', 'phil', 'ing', 'dipl', 'mag', 'hrsg', 'bearb', 'übers', 'ill', 'komm', 'u', 'a', 'v', 'st']);
+const ROLE_MARKER = /(^|[\s(])(hrsg|bearb|übers|übertr|mit|ill|komm|und andere|u\.\s?a)(?=$|[\s.,;:)])/i;
+
+/** Splits at ". " / " ; " but not after initials (J. K.) or titles (Dr.). */
+function firstSentence(statement: string): string {
+  const re = /\.\s+|\s;\s/g;
+  for (let m = re.exec(statement); m; m = re.exec(statement)) {
+    if (m[0].trim() === '.') {
+      const token = /(\S+)$/.exec(statement.slice(0, m.index))?.[1] ?? '';
+      if (token.length <= 2 || ABBREVIATIONS.has(token.toLowerCase())) continue;
+    }
+    return statement.slice(0, m.index);
+  }
+  return statement.replace(/\.$/, '');
+}
+
+/** Author names from a 245 $c statement; empty when it names an editor, translator or similar instead. */
+export function authorsFromStatement(statement: string): string[] {
+  const sentence = firstSentence(statement.trim()).trim();
+  if (!sentence || ROLE_MARKER.test(sentence)) return [];
+  return sentence
+    .replace(/\([^)]*\)/g, ' ')
+    .split(/\s+und\s+|\s*&\s*|,\s+/i)
+    .map((name) => name.replace(/\s+(hrsg|bearb|ill|übers|autor|autorin)\.?$/i, '').replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+}
+
+// Normalized to ISBN-13 so records that only list an ISBN-10 still match the scanned code.
 function recordIsbns(fields: Field[]): string[] {
-  return fields.filter((f) => f.tag === '020').flatMap((f) => f.subs.filter((s) => s.code === 'a' || s.code === '9').map((s) => s.value.replace(/[^0-9Xx]/g, '')));
+  return fields.filter((f) => f.tag === '020').flatMap((f) => f.subs.filter((s) => s.code === 'a' || s.code === '9').map((s) => s.value.replace(/[^0-9Xx]/g, '')))
+    .map((isbn) => (isbn.length === 10 ? isbn10To13(isbn) ?? isbn : isbn));
 }
 
 function toBook(record: ReturnType<typeof parseRecord>, isbn13: string): MetadataBook | null {
@@ -90,12 +120,8 @@ function toBook(record: ReturnType<typeof parseRecord>, isbn13: string): Metadat
     .filter((a): a is string => !!a)
     .map(personName)
     .filter(Boolean);
-  // Older records have no 100/700 fields; the author then only appears in the 245 $c statement
-  // ("Georg Büchner. Bearb. von …"). Take its first sentence unless it names an editor or similar.
-  if (!authors.length) {
-    const statement = clean(sub(f245, 'c') ?? '').split(/\.\s|\s;\s/)[0]?.trim() ?? '';
-    if (statement && !/\b(hrsg|bearb|übers|von|mit|und andere|u\.\s?a)\b/i.test(statement)) authors.push(statement);
-  }
+  // Older records have no 100/700 fields; the author then only appears in the 245 $c statement.
+  if (!authors.length) authors.push(...authorsFromStatement(clean(sub(f245, 'c') ?? '')));
 
   const imprint = fields.find((f) => f.tag === '264' && f.subs.some((s) => s.code === 'b')) ?? fields.find((f) => f.tag === '260');
   const publisher = sub(imprint, 'b') ? clean(sub(imprint, 'b')!) : null;
@@ -116,10 +142,10 @@ function toBook(record: ReturnType<typeof parseRecord>, isbn13: string): Metadat
   };
 }
 
-export async function dnbByIsbn(isbn13: string): Promise<MetadataBook | null> {
+export async function dnbByIsbn(isbn13: string, signal?: AbortSignal): Promise<MetadataBook | null> {
   const url = `${SRU_URL}?version=1.1&operation=searchRetrieve&query=${encodeURIComponent(`isbn=${isbn13}`)}&recordSchema=MARC21-xml&maximumRecords=10`;
   const response = await fetch(url, {
-    signal: AbortSignal.timeout(6000),
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(6000)]) : AbortSignal.timeout(6000),
     headers: { 'User-Agent': 'Bookread/1.0 (privacy@muhrindustries.com)', Accept: 'application/xml' },
   });
   if (!response.ok) throw new DnbError(response.status);
@@ -128,6 +154,6 @@ export async function dnbByIsbn(isbn13: string): Promise<MetadataBook | null> {
   if (!count) return null;
 
   const records = [...xml.matchAll(/<(?:\w+:)?recordData\b[^>]*>([\s\S]*?)<\/(?:\w+:)?recordData>/g)].map((m) => parseRecord(m[1]));
-  const match = records.find((r) => recordIsbns(r.fields).includes(isbn13)) ?? records[0];
+  const match = records.find((r) => recordIsbns(r.fields).includes(isbn13));
   return match ? toBook(match, isbn13) : null;
 }
