@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ApiError, apiFetch } from "@/lib/server/api";
-import { requireUser } from "@/lib/server/session";
+import { clearSessionCookie, requireUser } from "@/lib/server/session";
 import { field } from "@/lib/server/auth-helpers";
 import { isValidIsbn13, normalizeIsbn } from "@/lib/shared/isbn";
 import type {
@@ -46,9 +46,10 @@ function getLang(formData: FormData): Locale {
 }
 
 /** Übersetzt API-Fehler; 401 leitet zur Anmeldung, Unbekanntes wird weitergeworfen. */
-function failure(lang: Locale, error: unknown): string {
+async function failure(lang: Locale, error: unknown): Promise<string> {
   if (!(error instanceof ApiError)) throw error;
   if (error.status === 401) {
+    await clearSessionCookie();
     redirect(`/${lang}/anmelden?next=${encodeURIComponent(`/${lang}/bibliothek`)}`);
   }
   const errors: Record<string, string> = libraryText[lang].errors;
@@ -133,7 +134,7 @@ export async function lookupIsbn(
       });
     }
   } catch (error) {
-    return { isbn, error: failure(lang, error) };
+    return { isbn, error: await failure(lang, error) };
   }
   if (existingId) redirect(`/${lang}/bibliothek/${existingId}?notice=exists`);
 
@@ -164,7 +165,7 @@ export async function createBook(
   try {
     ({ id } = await apiFetch<LibraryBook>("/v1/books", { body }));
   } catch (error) {
-    return { error: failure(lang, error), values };
+    return { error: await failure(lang, error), values };
   }
   revalidatePath(`/${lang}/bibliothek`);
   redirect(`/${lang}/bibliothek/${id}?notice=added`);
@@ -184,7 +185,7 @@ export async function updateBook(
   try {
     await apiFetch<LibraryBook>(`/v1/books/${id}`, { method: "PATCH", body });
   } catch (error) {
-    return { error: failure(lang, error), values };
+    return { error: await failure(lang, error), values };
   }
   revalidatePath(`/${lang}/bibliothek`);
   revalidatePath(`/${lang}/bibliothek/${id}`);
@@ -203,7 +204,7 @@ export async function deleteBook(
     await apiFetch(`/v1/books/${id}`, { method: "DELETE" });
   } catch (error) {
     if (!(error instanceof ApiError && error.status === 404)) {
-      return { error: failure(lang, error) };
+      return { error: await failure(lang, error) };
     }
   }
   revalidatePath(`/${lang}/bibliothek`);
