@@ -255,7 +255,9 @@ export function SessionsForm({ t, lang }: { t: KontoText; lang: Locale }) {
 export function DeleteAccountForm({ t, lang }: { t: KontoText; lang: Locale }) {
   const [state, action, pending] = useActionState(deleteAccount, undefined);
   const [typed, setTyped] = useState("");
-  const matches = typed.trim().toLocaleUpperCase(lang) === t.danger.word;
+  const [password, setPassword] = useState("");
+  const matches =
+    typed.trim().toLocaleUpperCase(lang) === t.danger.word && password !== "";
   return (
     <form action={action} className="space-y-4" noValidate>
       <input type="hidden" name="lang" value={lang} />
@@ -267,6 +269,15 @@ export function DeleteAccountForm({ t, lang }: { t: KontoText; lang: Locale }) {
         value={typed}
         onChange={setTyped}
         error={state?.fieldErrors?.confirmWord}
+      />
+      <Field
+        id="password"
+        label={t.danger.passwordLabel}
+        type="password"
+        autoComplete="current-password"
+        value={password}
+        onChange={setPassword}
+        error={state?.fieldErrors?.password}
       />
       <button
         type="submit"

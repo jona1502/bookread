@@ -138,8 +138,12 @@ export async function deleteAccount(
   if (typed !== t.danger.word) {
     return { fieldErrors: { confirmWord: t.errors.deleteWordMismatch } };
   }
+  const password = field(formData, "password");
+  if (!password) {
+    return { fieldErrors: { password: t.errors.passwordRequired } };
+  }
   try {
-    await apiFetch("/v1/account", { method: "DELETE" });
+    await apiFetch("/v1/account", { method: "DELETE", body: { password } });
   } catch (error) {
     return { error: await apiError(l, error) };
   }

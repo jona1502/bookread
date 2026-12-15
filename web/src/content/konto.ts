@@ -65,6 +65,7 @@ const de = {
       "Eine lokale Gastbibliothek in der App auf deinem Gerät ist keinem Konto zugeordnet und bleibt unberührt. Sicherungskopien werden gemäß Datenschutzerklärung nach Ablauf der dort genannten Frist gelöscht.",
     word: "LÖSCHEN",
     confirmLabel: "Tippe {{word}} zur Bestätigung",
+    passwordLabel: "Aktuelles Passwort zur Bestätigung",
     submit: "Konto endgültig löschen",
   },
   deleted: {
@@ -143,6 +144,7 @@ const en: typeof de = {
       "A local guest library in the app on your device is not linked to an account and is not affected. Backups are purged according to the privacy policy once the retention period stated there has passed.",
     word: "DELETE",
     confirmLabel: "Type {{word}} to confirm",
+    passwordLabel: "Current password to confirm",
     submit: "Permanently delete account",
   },
   deleted: {

@@ -277,8 +277,16 @@ app.patch('/v1/account/password', {
   reply.status(204).send();
 });
 
-app.delete('/v1/account', async (request, reply) => {
-  const { user } = await requireUser(request); await prisma.user.delete({ where: { id: user.id } }); reply.status(204).send();
+app.delete('/v1/account', {
+  config: { rateLimit: { max: 5, timeWindow: '15 minutes' } },
+}, async (request, reply) => {
+  const { user } = await requireUser(request);
+  const input = z.object({ password: z.string().min(1).max(128) }).parse(request.body);
+  if (!await verifyPassword(input.password, user.passwordHash)) {
+    throw new HttpError(401, 'INVALID_PASSWORD', 'Current password is incorrect');
+  }
+  await prisma.user.delete({ where: { id: user.id } });
+  reply.status(204).send();
 });
 
 const port = Number(process.env.API_PORT || 3000);
