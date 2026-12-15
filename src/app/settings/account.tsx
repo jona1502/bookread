@@ -12,7 +12,7 @@ import { useRouter } from 'expo-router';
 export default function AccountSettingsScreen() {
   const { t } = useTranslation(); const { user } = useAuth(); const online = useOnline(); const router = useRouter();
   const [name, setName] = useState(user?.name ?? ''); const [email, setEmail] = useState(user?.email ?? '');
-  const [currentPassword, setCurrentPassword] = useState('');
+  const [currentPassword, setCurrentPassword] = useState(''); const [deletePassword, setDeletePassword] = useState('');
   const [profileBusy, setProfileBusy] = useState(false); const [deleteBusy, setDeleteBusy] = useState(false);
   const emailChanged = email.trim().toLowerCase() !== user?.email;
 
@@ -45,7 +45,7 @@ export default function AccountSettingsScreen() {
     { text: t('deleteAccount'), style: 'destructive', onPress: async () => {
       if (!online) return Alert.alert(t('offlineAction'));
       setDeleteBusy(true);
-      try { await deleteAccount(); }
+      try { await deleteAccount(deletePassword); setDeletePassword(''); }
       catch (error) { Alert.alert(t('genericError'), errorText(error, t)); }
       finally { setDeleteBusy(false); }
     } },
@@ -59,9 +59,10 @@ export default function AccountSettingsScreen() {
     <Button title={t('saveProfile')} onPress={saveProfile} loading={profileBusy} disabled={!online} />
     <Button title={t('signOut')} variant="secondary" onPress={async () => { await authApi.signOut(); router.replace('/'); }} />
     <View style={styles.deleteButton}>
-      <Button title={t('deleteAccount')} variant="danger" onPress={performDelete} loading={deleteBusy} disabled={!online} />
+      <Field label={t('deleteAccountPassword')} value={deletePassword} onChangeText={setDeletePassword} secureTextEntry autoComplete="current-password" autoCapitalize="none" />
+      <Button title={t('deleteAccount')} variant="danger" onPress={performDelete} loading={deleteBusy} disabled={!online || !deletePassword} />
     </View>
   </Screen>;
 }
 
-const styles = StyleSheet.create({ deleteButton: { marginTop: 36 } });
+const styles = StyleSheet.create({ deleteButton: { marginTop: 36, gap: 16 } });

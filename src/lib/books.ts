@@ -19,8 +19,8 @@ export async function updateBook(id: string, draft: BookDraft, status: ReadingSt
   return await cloudEnabled() ? apiFetch(`/v1/books/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ ...draft, status, notes }) }) : updateGuestBook(id, draft, status, notes);
 }
 export async function deleteBook(id: string): Promise<void> { return await cloudEnabled() ? apiFetch(`/v1/books/${encodeURIComponent(id)}`, { method: 'DELETE' }) : deleteGuestBook(id); }
-export async function deleteAccount(): Promise<void> {
-  await apiFetch<void>('/v1/account', { method: 'DELETE' });
+export async function deleteAccount(password: string): Promise<void> {
+  await apiFetch<void>('/v1/account', { method: 'DELETE', body: JSON.stringify({ password }) });
   await authApi.clearLocalSession();
 }
 export { listGuestBooks };
