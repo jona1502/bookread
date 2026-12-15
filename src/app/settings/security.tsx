@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Button, Field, Notice, Screen } from '@/components/core';
 import { authApi } from '@/lib/auth';
 import { useOnline } from '@/hooks/use-online';
+import { errorText } from '@/lib/errors';
+import { confirm, notify } from '@/lib/dialog';
 
 export default function SecuritySettingsScreen() {
   const { t } = useTranslation(); const online = useOnline();
@@ -11,28 +13,24 @@ export default function SecuritySettingsScreen() {
   const [confirmation, setConfirmation] = useState(''); const [busy, setBusy] = useState(false);
 
   const savePassword = async () => {
-    if (!currentPassword || !newPassword || !confirmation) return Alert.alert(t('required'));
-    if (newPassword !== confirmation) return Alert.alert(t('passwordsDiffer'));
-    if (!online) return Alert.alert(t('offlineAction'));
+    if (!currentPassword || !newPassword || !confirmation) return notify(t('required'));
+    if (newPassword !== confirmation) return notify(t('passwordsDiffer'));
+    if (!online) return notify(t('offlineAction'));
     setBusy(true);
     try {
       await authApi.changePassword(currentPassword, newPassword);
       setCurrentPassword(''); setNewPassword(''); setConfirmation('');
-      Alert.alert(t('passwordUpdated'));
+      notify(t('passwordUpdated'));
     } catch (error) {
-      Alert.alert(error instanceof Error ? error.message : t('genericError'));
+      notify(t('genericError'), errorText(error, t));
     } finally { setBusy(false); }
   };
 
-  const signOutEverywhere = () => {
-    if (!online) return Alert.alert(t('offlineAction'));
-    Alert.alert(t('signOutEverywhere'), t('signOutEverywhereConfirm'), [
-      { text: t('cancel'), style: 'cancel' },
-      { text: t('signOutEverywhere'), style: 'destructive', onPress: async () => {
-        setBusy(true);
-        try { await authApi.signOutEverywhere(); } catch (error) { Alert.alert(error instanceof Error ? error.message : t('genericError')); } finally { setBusy(false); }
-      } },
-    ]);
+  const signOutEverywhere = async () => {
+    if (!online) return notify(t('offlineAction'));
+    if (!await confirm({ title: t('signOutEverywhere'), message: t('signOutEverywhereConfirm'), confirmText: t('signOutEverywhere'), cancelText: t('cancel'), destructive: true })) return;
+    setBusy(true);
+    try { await authApi.signOutEverywhere(); } catch (error) { notify(t('genericError'), errorText(error, t)); } finally { setBusy(false); }
   };
 
   return <Screen scroll>
@@ -43,6 +41,6 @@ export default function SecuritySettingsScreen() {
     <Field label={t('newPassword')} value={newPassword} onChangeText={setNewPassword} secureTextEntry autoComplete="new-password" />
     <Field label={t('confirmNewPassword')} value={confirmation} onChangeText={setConfirmation} secureTextEntry autoComplete="new-password" />
     <Button title={t('changePassword')} onPress={savePassword} loading={busy} disabled={!online} />
-    <Button title={t('signOutEverywhere')} onPress={signOutEverywhere} disabled={!online || busy} />
+    <Button title={t('signOutEverywhere')} variant="secondary" onPress={() => { void signOutEverywhere(); }} disabled={!online || busy} />
   </Screen>;
 }

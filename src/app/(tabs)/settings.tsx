@@ -1,4 +1,4 @@
-import { Alert, Linking, View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Button, Notice, Screen } from '@/components/core';
@@ -8,6 +8,7 @@ import { Text } from '@/components/nativewindui/text';
 import { colors } from '@/constants/colors';
 import { useOnline } from '@/hooks/use-online';
 import { useAuth } from '@/providers/app-provider';
+import { confirm } from '@/lib/dialog';
 import { deleteGuestLibrary } from '@/lib/books';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -18,13 +19,14 @@ export default function SettingsScreen() {
   const go = (route: string) => () => router.push(route as Href);
   const initials = (user?.name || user?.email || '').split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase();
   const languageName = LANGUAGE_NAMES[i18n.resolvedLanguage?.startsWith('en') ? 'en' : 'de'];
-  const confirmDelete = () => Alert.alert(t('deleteGuestLibrary'), t('deleteGuestLibraryConfirm'), [
-    { text: t('cancel'), style: 'cancel' },
-    { text: t('deleteGuestLibrary'), style: 'destructive', onPress: async () => { await deleteGuestLibrary(); await queryClient.invalidateQueries({ queryKey: ['library'] }); } },
-  ]);
+  const webLang = i18n.resolvedLanguage?.startsWith('en') ? 'en' : 'de';
+  const confirmDelete = async () => {
+    if (!await confirm({ title: t('deleteGuestLibrary'), message: t('deleteGuestLibraryConfirm'), confirmText: t('deleteGuestLibrary'), cancelText: t('cancel'), destructive: true })) return;
+    await deleteGuestLibrary(); await queryClient.invalidateQueries({ queryKey: ['library'] });
+  };
   return <Screen scroll safeTop tab>
     <View className="pb-1"><Text variant="display" numberOfLines={1} adjustsFontSizeToFit>{t('settings')}</Text></View>
-    {!online && <Notice>{t('offlineReadOnly')}</Notice>}
+    {user && !online && <Notice>{t('offlineReadOnly')}</Notice>}
     <View className="rounded-[24px] border border-line bg-paper p-5">
       <View className="flex-row items-center">
         <View className="mr-4 h-14 w-14 shrink-0 items-center justify-center rounded-[20px] bg-sage">
@@ -49,8 +51,8 @@ export default function SettingsScreen() {
       <SettingsRow last icon="globe" title={t('appLanguage')} value={languageName} onPress={go('/settings/language')} />
     </SettingsGroup>
     <SettingsGroup title={t('sectionAbout')}>
-      <SettingsRow trailing="external" title={t('privacy')} onPress={() => Linking.openURL('https://bookread.muhrindustries.com/de/datenschutz')} />
-      <SettingsRow trailing="external" title={t('imprint')} onPress={() => Linking.openURL('https://bookread.muhrindustries.com/de/impressum')} />
+      <SettingsRow trailing="external" title={t('privacy')} onPress={() => Linking.openURL(`https://bookread.muhrindustries.com/${webLang}/datenschutz`)} />
+      <SettingsRow trailing="external" title={t('imprint')} onPress={() => Linking.openURL(`https://bookread.muhrindustries.com/${webLang}/impressum`)} />
       <SettingsRow last trailing="external" title={t('support')} onPress={() => Linking.openURL('mailto:support@muhrindustries.com')} />
     </SettingsGroup>
     {!user && <SettingsGroup title={t('sectionData')} footer={t('deleteGuestLibraryHint')}>
