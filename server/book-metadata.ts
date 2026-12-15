@@ -1,3 +1,4 @@
+import { dnbByIsbn } from './dnb';
 import { validIsbn13 } from './isbn';
 
 export type MetadataBook = {
@@ -10,7 +11,7 @@ export type MetadataBook = {
   language?: string | null;
   description?: string | null;
   coverUrl?: string | null;
-  source: 'google_books' | 'open_library';
+  source: 'google_books' | 'open_library' | 'dnb';
 };
 
 function googleBook(info: any): MetadataBook | null {
@@ -30,34 +31,74 @@ function googleBook(info: any): MetadataBook | null {
   };
 }
 
-async function googleSearch(query: string, maxResults: number): Promise<MetadataBook[]> {
+async function googleVolumes(query: string, maxResults: number): Promise<any[]> {
   const url = new URL('https://www.googleapis.com/books/v1/volumes');
   url.searchParams.set('q', query);
   url.searchParams.set('maxResults', String(maxResults));
+  url.searchParams.set('fields', 'items(volumeInfo(title,authors,publisher,publishedDate,description,language,industryIdentifiers,imageLinks))');
   if (process.env.GOOGLE_BOOKS_API_KEY) url.searchParams.set('key', process.env.GOOGLE_BOOKS_API_KEY);
   const response = await fetch(url, { signal: AbortSignal.timeout(6000) });
   if (!response.ok) throw new ProviderError('google_books', response.status);
   const result = await response.json() as any;
-  return (result?.items ?? []).map((item: any) => googleBook(item.volumeInfo)).filter(Boolean);
+  return (result?.items ?? []).map((item: any) => item.volumeInfo).filter(Boolean);
 }
 
+export async function googleSearch(query: string, maxResults: number): Promise<MetadataBook[]> {
+  return (await googleVolumes(query, maxResults)).map(googleBook).filter(Boolean) as MetadataBook[];
+}
+
+function isbn10To13(isbn10: string): string | null {
+  const digits = isbn10.replace(/[-\s]/g, '');
+  if (!/^\d{9}[\dXx]$/.test(digits)) return null;
+  const base = `978${digits.slice(0, 9)}`;
+  const sum = [...base].reduce((total, digit, index) => total + Number(digit) * (index % 2 ? 3 : 1), 0);
+  return `${base}${(10 - sum % 10) % 10}`;
+}
+
+/** Picks the volume that is really the scanned edition; the result always carries the scanned ISBN-13. */
+async function googleByIsbn(isbn13: string): Promise<MetadataBook | null> {
+  for (const info of await googleVolumes(`isbn:${isbn13}`, 10)) {
+    const ids: any[] = info.industryIdentifiers ?? [];
+    const matches = ids.some((item) => {
+      const id = String(item.identifier ?? '').replace(/[-\s]/g, '');
+      return (item.type === 'ISBN_13' && id === isbn13) || (item.type === 'ISBN_10' && isbn10To13(id) === isbn13);
+    });
+    if (!matches || !info.title) continue;
+    const book = googleBook(info);
+    return {
+      ...(book ?? { title: info.title, authors: info.authors ?? [], publisher: info.publisher ?? null, publishedDate: info.publishedDate ?? null, language: info.language ?? null, description: info.description ?? null, coverUrl: null, source: 'google_books' as const }),
+      isbn13,
+      isbn10: ids.find((item) => item.type === 'ISBN_10')?.identifier ?? null,
+    };
+  }
+  return null;
+}
+
+const OL_LANGUAGES: Record<string, string> = { ger: 'de', eng: 'en', fre: 'fr', spa: 'es', ita: 'it', dut: 'nl', por: 'pt', rus: 'ru', pol: 'pl', swe: 'sv', dan: 'da', nor: 'no', fin: 'fi', cze: 'cs', tur: 'tr', jpn: 'ja', chi: 'zh', lat: 'la', gre: 'el', hun: 'hu' };
+
 async function openLibraryByIsbn(isbn13: string): Promise<MetadataBook | null> {
-  const response = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn13}&jscmd=data&format=json`, {
+  const url = new URL('https://openlibrary.org/search.json');
+  url.searchParams.set('isbn', isbn13);
+  url.searchParams.set('fields', 'title,author_name,publisher,publish_date,first_publish_year,cover_i,isbn,language');
+  url.searchParams.set('limit', '1');
+  const response = await fetch(url, {
     headers: { 'User-Agent': 'Bookread/1.0 (privacy@muhrindustries.com)' },
     signal: AbortSignal.timeout(6000),
   });
   if (!response.ok) throw new ProviderError('open_library', response.status);
-  const info = (await response.json() as any)[`ISBN:${isbn13}`];
-  if (!info?.title) return null;
+  const doc = ((await response.json() as any)?.docs ?? [])[0];
+  if (!doc?.title || !Array.isArray(doc.isbn) || !doc.isbn.includes(isbn13)) return null;
+  const language = (doc.language ?? []).map((code: string) => OL_LANGUAGES[code]).find(Boolean) ?? null;
   return {
     isbn13,
-    title: info.title,
-    authors: info.authors?.map((author: any) => author.name) ?? [],
-    publisher: info.publishers?.[0]?.name ?? null,
-    publishedDate: info.publish_date ?? null,
+    title: doc.title,
+    authors: doc.author_name ?? [],
+    publisher: doc.publisher?.[0] ?? null,
+    publishedDate: doc.publish_date?.[0] ?? (doc.first_publish_year ? String(doc.first_publish_year) : null),
     description: null,
-    coverUrl: info.cover?.large || info.cover?.medium || null,
-    language: null,
+    // Cover-ID URLs are not rate limited, unlike ISBN-keyed cover URLs.
+    coverUrl: doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg` : null,
+    language,
     source: 'open_library',
   };
 }
@@ -77,8 +118,8 @@ type Warn = { warn: (obj: object, msg: string) => void };
 export async function lookupMetadataByIsbn(isbn13: string, logger?: Warn): Promise<MetadataLookup> {
   let failed = false;
   try {
-    const google = await googleSearch(`isbn:${isbn13}`, 1);
-    if (google[0]) return { status: 'found', book: google[0] };
+    const google = await googleByIsbn(isbn13);
+    if (google) return { status: 'found', book: google };
   } catch (error) {
     failed = true;
     logger?.warn({ err: error, provider: 'google_books', status: (error as ProviderError).status }, 'Google Books lookup failed; falling back to Open Library');
@@ -89,6 +130,13 @@ export async function lookupMetadataByIsbn(isbn13: string, logger?: Warn): Promi
   } catch (error) {
     failed = true;
     logger?.warn({ err: error, provider: 'open_library', status: (error as ProviderError).status }, 'Open Library lookup failed');
+  }
+  try {
+    const book = await dnbByIsbn(isbn13);
+    if (book) return { status: 'found', book };
+  } catch (error) {
+    failed = true;
+    logger?.warn({ err: error, provider: 'dnb', status: (error as ProviderError).status }, 'DNB lookup failed');
   }
   return failed ? { status: 'error' } : { status: 'not_found' };
 }
