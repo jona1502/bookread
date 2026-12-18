@@ -1,0 +1,69 @@
+# Server copy: /home/jona/apps/bookread/docker-compose.yml (deploy.yml copies it).
+# Secrets and settings: /home/jona/apps/bookread/.env (template .env.production.example).
+# IMAGE_TAG is set in .env only by rollback.yml.
+#
+# Host nginx: bookread.muhrindustries.com -> 127.0.0.1:3021 (web)
+#             api.bookread.muhrindustries.com -> 127.0.0.1:3022 (api, used by the mobile app)
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - bookread_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: &logging
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  migrate:
+    image: ghcr.io/jona1502/bookread-api:${IMAGE_TAG:-latest}
+    env_file: .env
+    command: ["node_modules/.bin/prisma", "migrate", "deploy"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+    logging: *logging
+
+  api:
+    image: ghcr.io/jona1502/bookread-api:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:3022:3000"
+    depends_on:
+      postgres: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health/ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging: *logging
+
+  web:
+    image: ghcr.io/jona1502/bookread-web:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      API_URL: http://api:3000
+    ports:
+      - "127.0.0.1:3021:3001"
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:3001/de"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging: *logging
+
+volumes:
+  bookread_postgres_data:
